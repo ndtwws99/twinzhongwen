@@ -1,0 +1,6 @@
+{
+  "name": "TwinZhongwen — Học Tiếng Trung HSK 3.0",
+  "description": "Nền tảng học tiếng Trung HSK 3.0 từ cấp 1 đến cấp 6 dành cho người Việt với từ vựng thẻ lật, bài khoá hội thoại, ngữ pháp giải thích chi tiết, kiểm tra chấm điểm và luyện phát âm.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

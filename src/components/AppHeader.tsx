@@ -1,10 +1,12 @@
-import { BookOpen, FileText, Map, Mic, Trophy } from 'lucide-react';
+import { BookOpen, FileText, Map, Mic, Trophy, UserCircle2 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import type { AppTab } from '../types';
 
 interface AppHeaderProps {
   activeTab: AppTab;
+  user: User | null;
   onNavigate: (tab: AppTab) => void;
-  onContinue: () => void;
+  onOpenAuth: () => void;
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Map }[] = [
@@ -15,7 +17,12 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Map }[] = [
   { id: 'speaking', label: 'Phát âm', icon: Mic },
 ];
 
-export function AppHeader({ activeTab, onNavigate, onContinue }: AppHeaderProps) {
+export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeaderProps) {
+  const shortName =
+    user?.displayName?.trim().split(/\s+/).slice(-1)[0] ||
+    user?.email?.split('@')[0] ||
+    'Tài khoản';
+
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#E0E6DF] bg-[#F6F8F5]/95 backdrop-blur-sm">
@@ -61,13 +68,28 @@ export function AppHeader({ activeTab, onNavigate, onContinue }: AppHeaderProps)
           </nav>
 
           <div className="shrink-0">
-            <button
-              type="button"
-              onClick={onContinue}
-              className="whitespace-nowrap shrink-0 rounded-lg bg-[#D63A2F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#B92C24]"
-            >
-              Học tiếp
-            </button>
+            {user ? (
+              <button
+                type="button"
+                onClick={() => onNavigate('account')}
+                className={`inline-flex max-w-[160px] items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  activeTab === 'account'
+                    ? 'border-[#17211B] bg-[#17211B] text-white'
+                    : 'border-[#CFD8CE] bg-white text-[#17211B] hover:bg-[#F1F5F0]'
+                }`}
+              >
+                <UserCircle2 className="h-4 w-4 shrink-0" />
+                <span className="truncate">{shortName}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="whitespace-nowrap shrink-0 rounded-lg bg-[#D63A2F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#B92C24]"
+              >
+                Đăng nhập
+              </button>
+            )}
           </div>
         </div>
       </header>

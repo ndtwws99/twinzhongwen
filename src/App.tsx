@@ -1,11 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { AppHeader } from './components/AppHeader';
+import { AuthModal } from './components/AuthModal';
+import { AccountView } from './components/AccountView';
 import { RoadmapView } from './components/RoadmapView';
 import { VocabView } from './components/VocabView';
 import { DialogueView } from './components/DialogueView';
 import { GrammarView } from './components/GrammarView';
 import { QuizView } from './components/QuizView';
 import { SpeakingView } from './components/SpeakingView';
+import { auth, testFirestoreConnection } from './lib/firebase';
+import {
+  appendStudyHistory,
+  createCustomVocab,
+  loadCloudProgress,
+  loadCustomVocab,
+  loadStudyHistory,
+  mergeLearningProgress,
+  removeCustomVocab,
+  removeStudyHistoryEntry,
+  saveCloudProgress,
+  updateCustomVocabMastered,
+} from './lib/firestoreSync';
+import { VOCAB_LIST } from './data/vocab';
+import { DIALOGUE_LESSONS } from './data/dialogues';
+import { SPEAKING_PROMPTS } from './data/speaking';
 import {
   XP_PER_DIALOGUE_DONE,
   XP_PER_MASTERED_WORD,
@@ -14,7 +33,14 @@ import {
   createInitialProgress,
   syncDailyState,
 } from './utils/learning';
-import type { AppTab, HskLevel, LearningProgress } from './types';
+import type {
+  AppTab,
+  CustomVocabItem,
+  HistoryEntryType,
+  HskLevel,
+  LearningProgress,
+  StudyHistoryItem,
+} from './types';
 
 const STORAGE_KEY = 'twinzhongwen_hsk_progress_v1';
 
@@ -54,6 +80,24 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('roadmap');
   const [activeLevel, setActiveLevel] = useState<HskLevel>(() => progress.lastLevel || 1);
 
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+
+  const [customVocab, setCustomVocab] = useState<CustomVocabItem[]>([]);
+  const [history, setHistory] = useState<StudyHistoryItem[]>([]);
+
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  const saveTimerRef = useRef<number | null>(null);
+  const hydratedUidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    void testFirestoreConnection();
+  }, []);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -61,6 +105,83 @@ export function App() {
       // ignore storage quota errors
     }
   }, [progress]);
+
+  // Auth listener & initial cloud hydration
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+
+      if (!nextUser) {
+        hydratedUidRef.current = null;
+        setCustomVocab([]);
+        setHistory([]);
+        return;
+      }
+
+      if (!nextUser.emailVerified) {
+        return;
+      }
+
+      setSyncing(true);
+      try {
+        const [cloudProg, cloudVocab, cloudHistory] = await Promise.all([
+          loadCloudProgress(nextUser.uid),
+          loadCustomVocab(nextUser.uid),
+          loadStudyHistory(nextUser.uid),
+        ]);
+
+        const merged = cloudProg
+          ? mergeLearningProgress(progressRef.current, cloudProg)
+          : progressRef.current;
+
+        setProgress(merged);
+        setCustomVocab(cloudVocab);
+        setHistory(cloudHistory);
+        hydratedUidRef.current = nextUser.uid;
+
+        await saveCloudProgress(nextUser, merged);
+      } catch (err) {
+        console.error('Cloud sync failed:', err);
+      } finally {
+        setSyncing(false);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  // Debounced cloud write when authenticated user modifies progress
+  useEffect(() => {
+    if (!user || !user.emailVerified || hydratedUidRef.current !== user.uid) return;
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      setSyncing(true);
+      void saveCloudProgress(user, progressRef.current)
+        .catch((err) => console.error('Failed to sync progress:', err))
+        .finally(() => setSyncing(false));
+    }, 1200);
+  }, [progress, user]);
+
+  const logHistory = useCallback(
+    (entry: {
+      type: HistoryEntryType;
+      title: string;
+      detail: string;
+      xpEarned: number;
+      score?: number;
+      level: HskLevel;
+    }) => {
+      if (!user || !user.emailVerified) return;
+      void appendStudyHistory(user.uid, entry)
+        .then((saved) => setHistory((prev) => [saved, ...prev].slice(0, 50)))
+        .catch((err) => console.error('Failed to record study history:', err));
+    },
+    [user],
+  );
 
   const navigate = (tab: AppTab, level?: HskLevel) => {
     const nextLevel = level ?? activeLevel;
@@ -74,7 +195,15 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openAuth = (mode: 'login' | 'register' = 'login') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
   const handleToggleMastered = (id: string) => {
+    const word = VOCAB_LIST.find((w) => w.id === id);
+    const alreadyExists = progress.masteredIds.includes(id);
+
     setProgress((prev) => {
       const exists = prev.masteredIds.includes(id);
       if (exists) {
@@ -89,9 +218,22 @@ export function App() {
         masteredIds: [...next.masteredIds, id],
       };
     });
+
+    if (!alreadyExists && word) {
+      logHistory({
+        type: 'vocab',
+        title: `Đã thuộc từ ${word.hanzi}`,
+        detail: `${word.pinyin} — ${word.meaning}`,
+        xpEarned: XP_PER_MASTERED_WORD,
+        level: word.level,
+      });
+    }
   };
 
   const handleCompleteDialogue = (id: string) => {
+    const lesson = DIALOGUE_LESSONS.find((l) => l.id === id);
+    const alreadyDone = progress.completedDialogues.includes(id);
+
     setProgress((prev) => {
       if (prev.completedDialogues.includes(id)) return prev;
       const next = applyStudyXp(prev, XP_PER_DIALOGUE_DONE);
@@ -100,6 +242,16 @@ export function App() {
         completedDialogues: [...next.completedDialogues, id],
       };
     });
+
+    if (!alreadyDone && lesson) {
+      logHistory({
+        type: 'dialogue',
+        title: `Hoàn thành bài khoá: ${lesson.title}`,
+        detail: lesson.context,
+        xpEarned: XP_PER_DIALOGUE_DONE,
+        level: lesson.level,
+      });
+    }
   };
 
   const handleToggleGrammar = (id: string) => {
@@ -130,34 +282,122 @@ export function App() {
         },
       };
     });
+
+    logHistory({
+      type: 'quiz',
+      title: `Kiểm tra HSK ${level}`,
+      detail: percent >= 80 ? 'Đạt chuẩn qua cấp' : 'Cần ôn thêm để đạt 80%',
+      xpEarned: earnedXp,
+      score: percent,
+      level,
+    });
   };
 
   const handleRecordSpeakingScore = (promptId: string, score: number) => {
+    const prompt = SPEAKING_PROMPTS.find((s) => s.id === promptId);
+    const prevBest = progress.speakingBestScores[promptId] ?? 0;
+    const passedFirstTime = prevBest < 70 && score >= 70;
+
     setProgress((prev) => {
-      const prevBest = prev.speakingBestScores[promptId] ?? 0;
-      const passedFirstTime = prevBest < 70 && score >= 70;
-      const base = passedFirstTime ? applyStudyXp(prev, XP_PER_SPEAKING_PASS) : prev;
+      const currentBest = prev.speakingBestScores[promptId] ?? 0;
+      const base =
+        currentBest < 70 && score >= 70
+          ? applyStudyXp(prev, XP_PER_SPEAKING_PASS)
+          : prev;
       return {
         ...base,
         speakingBestScores: {
           ...base.speakingBestScores,
-          [promptId]: Math.max(prevBest, score),
+          [promptId]: Math.max(currentBest, score),
         },
       };
     });
+
+    if (prompt) {
+      logHistory({
+        type: 'speaking',
+        title: `Luyện nói: ${prompt.hanzi}`,
+        detail: prompt.pinyin,
+        xpEarned: passedFirstTime ? XP_PER_SPEAKING_PASS : 0,
+        score,
+        level: prompt.level,
+      });
+    }
   };
 
-  const handleContinue = () => {
-    const targetTab = progress.lastTab === 'roadmap' ? 'vocab' : progress.lastTab;
-    navigate(targetTab, progress.lastLevel);
+  const handleAddCustomVocab = async (input: {
+    hanzi: string;
+    pinyin: string;
+    meaning: string;
+    hanViet: string;
+    level: HskLevel;
+    note: string;
+  }) => {
+    if (!user || !user.emailVerified) {
+      throw new Error('Cần xác minh email để lưu từ vựng lên đám mây.');
+    }
+    const created = await createCustomVocab(user.uid, input);
+    setCustomVocab((prev) => [created, ...prev]);
+    logHistory({
+      type: 'custom_vocab',
+      title: `Thêm từ mới: ${created.hanzi}`,
+      detail: `${created.pinyin} — ${created.meaning}`,
+      xpEarned: 0,
+      level: created.level,
+    });
+  };
+
+  const handleToggleCustomMastered = async (item: CustomVocabItem) => {
+    if (!user || !user.emailVerified) return;
+    const nextVal = !item.mastered;
+    setCustomVocab((prev) =>
+      prev.map((w) => (w.id === item.id ? { ...w, mastered: nextVal } : w)),
+    );
+    try {
+      await updateCustomVocabMastered(user.uid, item.id, nextVal);
+    } catch {
+      setCustomVocab((prev) =>
+        prev.map((w) => (w.id === item.id ? { ...w, mastered: item.mastered } : w)),
+      );
+    }
+  };
+
+  const handleDeleteCustomVocab = async (wordId: string) => {
+    if (!user || !user.emailVerified) return;
+    const backup = customVocab;
+    setCustomVocab((prev) => prev.filter((w) => w.id !== wordId));
+    try {
+      await removeCustomVocab(user.uid, wordId);
+    } catch {
+      setCustomVocab(backup);
+    }
+  };
+
+  const handleDeleteHistoryEntry = async (entryId: string) => {
+    if (!user || !user.emailVerified) return;
+    const backup = history;
+    setHistory((prev) => prev.filter((h) => h.id !== entryId));
+    try {
+      await removeStudyHistoryEntry(user.uid, entryId);
+    } catch {
+      setHistory(backup);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    if (activeTab === 'account') {
+      setActiveTab('roadmap');
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#F6F8F5] text-[#17211B]">
       <AppHeader
         activeTab={activeTab}
+        user={user}
         onNavigate={(tab) => navigate(tab)}
-        onContinue={handleContinue}
+        onOpenAuth={() => openAuth('login')}
       />
 
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 md:pb-14 lg:px-8 lg:pt-10">
@@ -223,7 +463,31 @@ export function App() {
             onBackToRoadmap={() => navigate('roadmap')}
           />
         )}
+
+        {activeTab === 'account' && (
+          <AccountView
+            user={user}
+            authReady={authReady}
+            syncing={syncing}
+            progress={progress}
+            customVocab={customVocab}
+            history={history}
+            onOpenAuth={openAuth}
+            onSignOut={() => void handleSignOut()}
+            onAddCustomVocab={handleAddCustomVocab}
+            onToggleCustomMastered={handleToggleCustomMastered}
+            onDeleteCustomVocab={handleDeleteCustomVocab}
+            onDeleteHistoryEntry={handleDeleteHistoryEntry}
+          />
+        )}
       </main>
+
+      <AuthModal
+        open={authModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={() => setActiveTab('account')}
+      />
 
       <footer className="hidden border-t border-[#E0E6DF] bg-white/60 py-6 md:block">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#56635A] sm:px-6 lg:px-8">

@@ -1,6 +1,13 @@
 export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-export type AppTab = 'roadmap' | 'vocab' | 'dialogue' | 'grammar' | 'quiz' | 'speaking';
+export type AppTab =
+  | 'roadmap'
+  | 'vocab'
+  | 'dialogue'
+  | 'grammar'
+  | 'quiz'
+  | 'speaking'
+  | 'account';
 
 export interface VocabItem {
   id: string;
@@ -13,6 +20,40 @@ export interface VocabItem {
   exampleZh: string;
   examplePinyin: string;
   exampleVi: string;
+}
+
+export interface CustomVocabItem {
+  id: string;
+  ownerId: string;
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  hanViet: string;
+  level: HskLevel;
+  note: string;
+  mastered: boolean;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export type HistoryEntryType =
+  | 'vocab'
+  | 'dialogue'
+  | 'grammar'
+  | 'quiz'
+  | 'speaking'
+  | 'custom_vocab';
+
+export interface StudyHistoryItem {
+  id: string;
+  ownerId: string;
+  type: HistoryEntryType;
+  title: string;
+  detail: string;
+  xpEarned: number;
+  score?: number;
+  level: HskLevel;
+  createdAtMs: number;
 }
 
 export interface DialogueLine {

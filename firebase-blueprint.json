@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private user profile and HSK 3.0 study progress summary synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user ID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private learner email address.",
+          "maxLength": 160
+        },
+        "xp": {
+          "type": "number",
+          "description": "Cumulative XP points."
+        },
+        "dailyXp": {
+          "type": "number",
+          "description": "XP earned on the current study day."
+        },
+        "dailyGoal": {
+          "type": "number",
+          "description": "Daily XP target."
+        },
+        "streak": {
+          "type": "number",
+          "description": "Consecutive study days."
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Last active calendar date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "lastLevel": {
+          "type": "number",
+          "description": "Last visited HSK level (1 to 6)."
+        },
+        "lastTab": {
+          "type": "string",
+          "description": "Last visited study tab.",
+          "enum": ["roadmap", "vocab", "dialogue", "grammar", "quiz", "speaking", "account"]
+        },
+        "masteredIds": {
+          "type": "array",
+          "description": "Bounded list of mastered built-in HSK vocabulary IDs."
+        },
+        "completedDialogues": {
+          "type": "array",
+          "description": "Bounded list of completed dialogue lesson IDs."
+        },
+        "completedGrammar": {
+          "type": "array",
+          "description": "Bounded list of reviewed grammar point IDs."
+        },
+        "quizBestScores": {
+          "type": "object",
+          "description": "Map of HSK level string ('1'..'6') to best quiz percentage."
+        },
+        "speakingBestScores": {
+          "type": "object",
+          "description": "Map of speaking prompt ID to best accuracy percentage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "xp",
+        "dailyXp",
+        "dailyGoal",
+        "streak",
+        "lastStudyDate",
+        "lastLevel",
+        "lastTab",
+        "masteredIds",
+        "completedDialogues",
+        "completedGrammar",
+        "quizBestScores",
+        "speakingBestScores",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomVocab": {
+      "title": "CustomVocab",
+      "description": "Personal Chinese vocabulary card saved by the authenticated learner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID matching parent userId.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hanzi": {
+          "type": "string",
+          "description": "Simplified Chinese characters.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pinyin": {
+          "type": "string",
+          "description": "Pinyin pronunciation with tones.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "meaning": {
+          "type": "string",
+          "description": "Vietnamese meaning.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "hanViet": {
+          "type": "string",
+          "description": "Optional Han-Viet reading.",
+          "maxLength": 80
+        },
+        "level": {
+          "type": "number",
+          "description": "Target HSK level (1 to 6)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional study note or mnemonic.",
+          "maxLength": 240
+        },
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether the learner marked this word as mastered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "hanzi",
+        "pinyin",
+        "meaning",
+        "hanViet",
+        "level",
+        "note",
+        "mastered",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyHistoryEntry": {
+      "title": "StudyHistoryEntry",
+      "description": "Immutable study activity record for history tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID matching parent userId.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Activity category.",
+          "enum": ["vocab", "dialogue", "grammar", "quiz", "speaking", "custom_vocab"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Short activity summary.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "detail": {
+          "type": "string",
+          "description": "Optional detail note.",
+          "maxLength": 200
+        },
+        "xpEarned": {
+          "type": "number",
+          "description": "XP awarded for this event."
+        },
+        "score": {
+          "type": "number",
+          "description": "Optional percentage score (0-100)."
+        },
+        "level": {
+          "type": "number",
+          "description": "HSK level (1 to 6)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "type", "title", "detail", "xpEarned", "level", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Private learner profile containing PII (email) and aggregate HSK 3.0 progress."
+    },
+    "/users/{userId}/customVocab/{wordId}": {
+      "schema": { "$ref": "#/entities/CustomVocab" },
+      "description": "Learner's personal saved vocabulary deck."
+    },
+    "/users/{userId}/studyHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/StudyHistoryEntry" },
+      "description": "Chronological learning history log owned exclusively by userId."
+    }
+  }
+}

@@ -151,3 +151,15 @@ export interface PronunciationScore {
   feedback: string;
   levelLabel: 'Xuất sắc' | 'Khá tốt' | 'Cần luyện thêm' | 'Thử lại';
 }
+
+export interface AdminLearnerSummary {
+  uid: string;
+  displayName: string;
+  email: string;
+  xp: number;
+  streak: number;
+  masteredCount: number;
+  lastLevel: HskLevel;
+  lastStudyDate: string;
+}
+

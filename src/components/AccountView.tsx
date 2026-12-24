@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { sendEmailVerification, type User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -7,12 +7,19 @@ import {
   Clock,
   LogOut,
   Plus,
+  RefreshCw,
+  ShieldCheck,
   Star,
   Trash2,
+  Users,
   Volume2,
 } from 'lucide-react';
+import { VOCAB_LIST } from '../data/vocab';
+import { isAdminUser } from '../lib/admin';
+import { loadAdminOverview, syncGlobalUserVocabCount } from '../lib/firestoreSync';
 import { speakChinese } from '../utils/speech';
 import type {
+  AdminLearnerSummary,
   CustomVocabItem,
   HskLevel,
   LearningProgress,
@@ -26,6 +33,8 @@ interface AccountViewProps {
   progress: LearningProgress;
   customVocab: CustomVocabItem[];
   history: StudyHistoryItem[];
+  userVocabCount: number;
+  onGlobalVocabCountSynced: (count: number) => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
   onSignOut: () => void;
   onAddCustomVocab: (input: {
@@ -71,6 +80,8 @@ export function AccountView({
   progress,
   customVocab,
   history,
+  userVocabCount,
+  onGlobalVocabCountSynced,
   onOpenAuth,
   onSignOut,
   onAddCustomVocab,
@@ -78,7 +89,11 @@ export function AccountView({
   onDeleteCustomVocab,
   onDeleteHistoryEntry,
 }: AccountViewProps) {
-  const [section, setSection] = useState<'vocab' | 'history'>('vocab');
+  const isAdmin = isAdminUser(user);
+  const [section, setSection] = useState<'vocab' | 'history' | 'admin'>('vocab');
+  const effectiveSection = section === 'admin' && !isAdmin ? 'vocab' : section;
+  const totalWebVocab = VOCAB_LIST.length + userVocabCount;
+
   const [hanzi, setHanzi] = useState('');
   const [pinyin, setPinyin] = useState('');
   const [meaning, setMeaning] = useState('');
@@ -88,6 +103,59 @@ export function AccountView({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [verifySentMsg, setVerifySentMsg] = useState('');
+
+  const [adminData, setAdminData] = useState<{
+    learners: AdminLearnerSummary[];
+    totalUserVocab: number;
+  } | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState('');
+  const [adminNotice, setAdminNotice] = useState('');
+  const adminFetchedForUidRef = useRef<string | null>(null);
+
+  const levelVocabCounts = useMemo(() => {
+    const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    for (const item of VOCAB_LIST) {
+      counts[item.level] = (counts[item.level] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const handleRefreshAdmin = useCallback(async () => {
+    if (!isAdmin) return;
+    setAdminLoading(true);
+    setAdminError('');
+    setAdminNotice('');
+    try {
+      const overview = await loadAdminOverview();
+      setAdminData(overview);
+      await syncGlobalUserVocabCount(overview.totalUserVocab);
+      onGlobalVocabCountSynced(overview.totalUserVocab);
+      setAdminNotice(
+        `Đã tải ${overview.learners.length} học viên và đồng bộ bộ đếm (${overview.totalUserVocab} từ do user thêm).`,
+      );
+    } catch {
+      setAdminError(
+        'Không thể tải dữ liệu quản trị. Hãy đảm bảo database Firestore (default) đã được tạo và bạn đã Publish firestore.rules mới nhất.',
+      );
+    } finally {
+      setAdminLoading(false);
+    }
+  }, [isAdmin, onGlobalVocabCountSynced]);
+
+  useEffect(() => {
+    if (!user?.uid || !isAdmin) {
+      adminFetchedForUidRef.current = null;
+      setAdminData(null);
+      setAdminError('');
+      setAdminNotice('');
+      return;
+    }
+    if (effectiveSection === 'admin' && adminFetchedForUidRef.current !== user.uid) {
+      adminFetchedForUidRef.current = user.uid;
+      void handleRefreshAdmin();
+    }
+  }, [user?.uid, isAdmin, effectiveSection, handleRefreshAdmin]);
 
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
@@ -202,9 +270,17 @@ export function AccountView({
               {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-[#17211B] sm:text-2xl">
-                {user.displayName || 'Học viên TwinZhongwen'}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-extrabold text-[#17211B] sm:text-2xl">
+                  {user.displayName || 'Học viên TwinZhongwen'}
+                </h1>
+                {isAdmin && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#EBD399] bg-[#FDF4DF] px-2 py-0.5 text-xs font-bold text-[#9A6300]">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Admin
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-[#56635A]">
                 {user.email} · {syncing ? 'Đang đồng bộ...' : 'Đã kết nối đám mây'}
               </p>
@@ -241,7 +317,7 @@ export function AccountView({
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#EEF2ED] pt-5 sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#EEF2ED] pt-5 sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <p className="text-xs text-[#56635A]">Tổng XP</p>
             <p className="mt-1 text-xl font-bold text-[#17211B] tabular-nums">
@@ -266,6 +342,15 @@ export function AccountView({
               {customVocab.length}
             </p>
           </div>
+          <div className="col-span-2 sm:col-span-1">
+            <p className="text-xs text-[#56635A]">Kho từ toàn web</p>
+            <p className="mt-1 text-xl font-bold text-[#1B5E3F] tabular-nums">
+              {totalWebVocab} từ
+            </p>
+            <p className="text-[11px] text-[#56635A] tabular-nums">
+              {VOCAB_LIST.length} gốc · +{userVocabCount} user
+            </p>
+          </div>
         </div>
       </section>
 
@@ -273,15 +358,15 @@ export function AccountView({
       <div
         role="tablist"
         aria-label="Dữ liệu tài khoản"
-        className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-[#E9F0EC] p-1 sm:flex sm:w-fit"
+        className={`grid w-full ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} items-center gap-1 rounded-lg bg-[#E9F0EC] p-1 sm:flex sm:w-fit`}
       >
         <button
           type="button"
           role="tab"
-          aria-selected={section === 'vocab'}
+          aria-selected={effectiveSection === 'vocab'}
           onClick={() => setSection('vocab')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
-            section === 'vocab'
+          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
+            effectiveSection === 'vocab'
               ? 'bg-white text-[#142620] shadow-sm'
               : 'text-[#4D635B] hover:text-[#142620]'
           }`}
@@ -292,10 +377,10 @@ export function AccountView({
         <button
           type="button"
           role="tab"
-          aria-selected={section === 'history'}
+          aria-selected={effectiveSection === 'history'}
           onClick={() => setSection('history')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
-            section === 'history'
+          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
+            effectiveSection === 'history'
               ? 'bg-white text-[#142620] shadow-sm'
               : 'text-[#4D635B] hover:text-[#142620]'
           }`}
@@ -303,9 +388,25 @@ export function AccountView({
           <Clock className="h-4 w-4 shrink-0" />
           <span className="truncate">Lịch sử ({history.length})</span>
         </button>
+        {isAdmin && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={effectiveSection === 'admin'}
+            onClick={() => setSection('admin')}
+            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
+              effectiveSection === 'admin'
+                ? 'bg-white text-[#142620] shadow-sm'
+                : 'text-[#4D635B] hover:text-[#142620]'
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#9A6300]" />
+            <span className="truncate">Quản trị</span>
+          </button>
+        )}
       </div>
 
-      {section === 'vocab' ? (
+      {effectiveSection === 'vocab' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Add Form */}
           <form
@@ -525,7 +626,7 @@ export function AccountView({
             )}
           </div>
         </div>
-      ) : (
+      ) : effectiveSection === 'history' ? (
         <div className="rounded-2xl border border-[#E0E6DF] bg-white">
           {history.length === 0 ? (
             <div className="p-10 text-center">
@@ -589,6 +690,203 @@ export function AccountView({
               ))}
             </ul>
           )}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Admin Header & Sync */}
+          <section className="rounded-2xl border border-[#DCE4E0] bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A6300]">
+                  <ShieldCheck className="h-4 w-4" />
+                  Bảng quản trị hệ thống
+                </div>
+                <h2 className="mt-1 text-lg font-extrabold text-[#142620] sm:text-xl">
+                  Thống kê từ vựng &amp; học viên TwinZhongwen
+                </h2>
+                <p className="mt-1 text-xs text-[#4D635B]">
+                  Dành riêng cho quản trị viên ({user.email}). Bấm nút đồng bộ để đếm lại toàn bộ từ cá nhân của người dùng trên Firestore.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleRefreshAdmin()}
+                disabled={adminLoading}
+                className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-lg bg-[#1B5E3F] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#154A31] disabled:opacity-60 sm:text-sm"
+              >
+                <RefreshCw className={`h-4 w-4 ${adminLoading ? 'animate-spin' : ''}`} />
+                {adminLoading ? 'Đang đồng bộ...' : 'Tải dữ liệu & đồng bộ bộ đếm'}
+              </button>
+            </div>
+
+            {adminError && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#F2C6C3] bg-[#FFF5F4] p-3.5 text-xs text-[#8C1F19]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{adminError}</span>
+              </div>
+            )}
+
+            {adminNotice && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#C6E2CF] bg-[#F5F9F7] p-3.5 text-xs text-[#1B5E3F]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{adminNotice}</span>
+              </div>
+            )}
+
+            {/* Admin KPI Grid */}
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              <div className="rounded-xl border border-[#DCE4E0] bg-[#F5F9F7] p-4">
+                <p className="text-xs font-medium text-[#4D635B]">Từ giáo trình</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#142620] tabular-nums">
+                  {VOCAB_LIST.length}
+                </p>
+                <p className="text-[11px] text-[#4D635B]">HSK 1–6 có sẵn</p>
+              </div>
+              <div className="rounded-xl border border-[#DCE4E0] bg-[#F5F9F7] p-4">
+                <p className="text-xs font-medium text-[#4D635B]">Từ user thêm</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#C42B2B] tabular-nums">
+                  {adminData ? adminData.totalUserVocab : userVocabCount}
+                </p>
+                <p className="text-[11px] text-[#4D635B]">Trên đám mây</p>
+              </div>
+              <div className="rounded-xl border border-[#DCE4E0] bg-[#F5F9F7] p-4">
+                <p className="text-xs font-medium text-[#4D635B]">Tổng toàn web</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#1B5E3F] tabular-nums">
+                  {VOCAB_LIST.length + (adminData ? adminData.totalUserVocab : userVocabCount)}
+                </p>
+                <p className="text-[11px] text-[#4D635B]">Gốc + đóng góp</p>
+              </div>
+              <div className="rounded-xl border border-[#DCE4E0] bg-[#F5F9F7] p-4">
+                <p className="inline-flex items-center gap-1 text-xs font-medium text-[#4D635B]">
+                  <Users className="h-3.5 w-3.5" />
+                  Học viên
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-[#142620] tabular-nums">
+                  {adminData ? adminData.learners.length : '—'}
+                </p>
+                <p className="text-[11px] text-[#4D635B]">Tối đa 100 mới nhất</p>
+              </div>
+            </div>
+          </section>
+
+          {/* HSK 1-6 Breakdown */}
+          <section className="rounded-2xl border border-[#DCE4E0] bg-white p-5 sm:p-6">
+            <h3 className="text-sm font-extrabold text-[#142620]">
+              Phân bổ từ vựng giáo trình theo cấp độ HSK 1–6
+            </h3>
+            <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+              {([1, 2, 3, 4, 5, 6] as HskLevel[]).map((lv) => (
+                <div
+                  key={lv}
+                  className="rounded-xl border border-[#DCE4E0] bg-[#F5F9F7] px-3 py-3 text-center"
+                >
+                  <p className="text-xs font-bold text-[#4D635B]">HSK {lv}</p>
+                  <p className="mt-1 text-lg font-extrabold text-[#142620] tabular-nums">
+                    {levelVocabCounts[lv]}
+                  </p>
+                  <p className="text-[11px] text-[#4D635B]">từ</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Learner List */}
+          <section className="rounded-2xl border border-[#DCE4E0] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE4E0] px-5 py-4 sm:px-6">
+              <h3 className="text-sm font-extrabold text-[#142620]">
+                Danh sách học viên đã đăng ký
+              </h3>
+              <span className="text-xs text-[#4D635B] tabular-nums">
+                {adminData ? `${adminData.learners.length} tài khoản` : 'Chưa tải dữ liệu'}
+              </span>
+            </div>
+
+            {!adminData ? (
+              <div className="p-8 text-center text-sm text-[#4D635B]">
+                {adminLoading
+                  ? 'Đang tải danh sách học viên...'
+                  : 'Nhấn "Tải dữ liệu & đồng bộ bộ đếm" để xem danh sách học viên.'}
+              </div>
+            ) : adminData.learners.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[#4D635B]">
+                Chưa có hồ sơ học viên nào trên Firestore.
+              </div>
+            ) : (
+              <>
+                {/* Mobile Cards */}
+                <ul className="divide-y divide-[#DCE4E0] md:hidden">
+                  {adminData.learners.map((learner) => (
+                    <li key={learner.uid} className="space-y-2 px-5 py-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#142620]">
+                            {learner.displayName}
+                          </p>
+                          <p className="truncate text-xs text-[#4D635B]">
+                            {learner.email || '—'}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-md bg-[#E9F0EC] px-2 py-0.5 text-xs font-bold text-[#142620]">
+                          HSK {learner.lastLevel}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-xs text-[#4D635B] tabular-nums">
+                        <div>
+                          <span className="font-bold text-[#9A6300]">{learner.xp}</span> XP
+                        </div>
+                        <div>
+                          <span className="font-bold text-[#C42B2B]">{learner.streak}</span> ngày
+                        </div>
+                        <div>
+                          <span className="font-bold text-[#1B5E3F]">{learner.masteredCount}</span> từ
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Desktop / Tablet Table */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-[#DCE4E0] bg-[#F5F9F7] text-xs font-semibold text-[#4D635B]">
+                      <tr>
+                        <th className="px-6 py-3">Học viên</th>
+                        <th className="px-4 py-3">Email</th>
+                        <th className="px-4 py-3">Cấp độ</th>
+                        <th className="px-4 py-3 text-right">XP</th>
+                        <th className="px-4 py-3 text-right">Chuỗi ngày</th>
+                        <th className="px-6 py-3 text-right">Đã thuộc</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#DCE4E0]">
+                      {adminData.learners.map((learner) => (
+                        <tr key={learner.uid}>
+                          <td className="px-6 py-3 font-semibold text-[#142620]">
+                            {learner.displayName}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[#4D635B]">
+                            {learner.email || '—'}
+                          </td>
+                          <td className="px-4 py-3 text-xs font-semibold text-[#142620]">
+                            HSK {learner.lastLevel}
+                          </td>
+                          <td className="px-4 py-3 text-right font-bold text-[#9A6300] tabular-nums">
+                            {learner.xp}
+                          </td>
+                          <td className="px-4 py-3 text-right font-semibold text-[#C42B2B] tabular-nums">
+                            {learner.streak} ngày
+                          </td>
+                          <td className="px-6 py-3 text-right font-semibold text-[#1B5E3F] tabular-nums">
+                            {learner.masteredCount} từ
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </section>
         </div>
       )}
     </div>

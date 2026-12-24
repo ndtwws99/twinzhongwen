@@ -55,7 +55,7 @@ export function Snowfall({ enabled }: SnowfallProps) {
           <span
             key={flake.id}
             style={style}
-            className={`noel-flake absolute text-[#7CA1A6] drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] ${
+            className={`noel-flake absolute text-[#7CA1A6] drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] dark:text-[#E7F3F5] dark:drop-shadow-[0_0_4px_rgba(255,255,255,0.45)] ${
               idx % 2 === 1 ? 'hidden sm:inline' : ''
             }`}
           >

@@ -1,8 +1,10 @@
 import {
   Timestamp,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -16,6 +18,7 @@ import {
 import type { User } from 'firebase/auth';
 import { OperationType, db, handleFirestoreError } from './firebase';
 import type {
+  AdminLearnerSummary,
   CustomVocabItem,
   HistoryEntryType,
   HskLevel,
@@ -387,3 +390,94 @@ export function mergeLearningProgress(
     speakingBestScores,
   };
 }
+
+export async function loadPublicUserVocabCount(): Promise<number | null> {
+  try {
+    const snap = await getDoc(doc(db, 'stats', 'public'));
+    if (!snap.exists()) return null;
+    const raw = snap.data().totalUserVocab;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0
+      ? Math.round(raw)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function adjustGlobalUserVocabCount(delta: 1 | -1): Promise<number | null> {
+  try {
+    const ref = doc(db, 'stats', 'public');
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      if (delta === 1) {
+        await setDoc(ref, {
+          totalUserVocab: 1,
+          updatedAt: serverTimestamp(),
+        });
+        return 1;
+      }
+      return 0;
+    }
+    const current = Number(snap.data().totalUserVocab ?? 0);
+    const next = Math.max(0, Math.min(1000000, current + delta));
+    await updateDoc(ref, {
+      totalUserVocab: next,
+      updatedAt: serverTimestamp(),
+    });
+    return next;
+  } catch {
+    // Non-blocking: personal vocab write already succeeded
+    return null;
+  }
+}
+
+export async function syncGlobalUserVocabCount(exactCount: number): Promise<void> {
+  const safeCount = Math.max(0, Math.min(1000000, Math.round(exactCount)));
+  const path = 'stats/public';
+  try {
+    await setDoc(doc(db, 'stats', 'public'), {
+      totalUserVocab: safeCount,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function loadAdminOverview(): Promise<{
+  learners: AdminLearnerSummary[];
+  totalUserVocab: number;
+}> {
+  const path = 'users';
+  try {
+    const [usersSnap, vocabCountSnap] = await Promise.all([
+      getDocs(query(collection(db, 'users'), limit(100))),
+      getCountFromServer(collectionGroup(db, 'customVocab')),
+    ]);
+
+    const learners: AdminLearnerSummary[] = usersSnap.docs.map((d) => {
+      const data = d.data();
+      const mastered = Array.isArray(data.masteredIds) ? data.masteredIds.length : 0;
+      return {
+        uid: d.id,
+        displayName: String(data.displayName ?? 'Học viên'),
+        email: String(data.email ?? ''),
+        xp: typeof data.xp === 'number' ? data.xp : 0,
+        streak: typeof data.streak === 'number' ? data.streak : 1,
+        masteredCount: mastered,
+        lastLevel: sanitizeLevel(Number(data.lastLevel ?? 1)),
+        lastStudyDate: typeof data.lastStudyDate === 'string' ? data.lastStudyDate : '',
+      };
+    });
+
+    learners.sort((a, b) => b.xp - a.xp);
+
+    return {
+      learners,
+      totalUserVocab: vocabCountSnap.data().count,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+

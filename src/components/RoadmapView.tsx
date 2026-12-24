@@ -22,6 +22,7 @@ import pronunciationMicImg from '../assets/images/noel_speaking_studio_179807685
 
 interface RoadmapViewProps {
   progress: LearningProgress;
+  userVocabCount: number;
   onOpenModule: (level: HskLevel, tab: Exclude<AppTab, 'roadmap'>) => void;
   onStartSpeaking: () => void;
 }
@@ -51,11 +52,13 @@ const GUIDE_STEPS = [
 
 export function RoadmapView({
   progress,
+  userVocabCount,
   onOpenModule,
   onStartSpeaking,
 }: RoadmapViewProps) {
   const dailyPercent = calculateDailyPercent(progress);
   const masteredSet = new Set(progress.masteredIds);
+  const totalVocabOnWeb = VOCAB_LIST.length + userVocabCount;
 
   return (
     <div className="space-y-10 pb-8 sm:space-y-14 sm:pb-10">
@@ -102,7 +105,7 @@ export function RoadmapView({
           </div>
 
           {/* Inline Progress Strip */}
-          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#DCE4E0] pt-5 sm:mt-10 sm:grid-cols-3 sm:gap-5">
+          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#DCE4E0] pt-5 sm:mt-10 sm:grid-cols-4 sm:gap-5">
             <div>
               <div className="flex items-center gap-1.5 text-xs font-medium text-[#4D635B]">
                 <Flame className="h-4 w-4 text-[#C42B2B]" />
@@ -119,6 +122,18 @@ export function RoadmapView({
               </div>
               <p className="mt-1 text-xl font-bold text-[#142620] tabular-nums">
                 {progress.xp} XP
+              </p>
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#4D635B]">
+                <BookOpen className="h-4 w-4 text-[#1B5E3F]" />
+                Kho từ vựng
+              </div>
+              <p className="mt-1 text-xl font-bold text-[#142620] tabular-nums">
+                {totalVocabOnWeb} từ
+              </p>
+              <p className="text-[11px] text-[#4D635B] tabular-nums">
+                {VOCAB_LIST.length} gốc · +{userVocabCount} user
               </p>
             </div>
             <div className="col-span-2 sm:col-span-1">
@@ -222,8 +237,9 @@ export function RoadmapView({
             Lộ trình học 6 cấp độ
           </h2>
           <p className="text-sm text-[#4D635B] tabular-nums">
-            {VOCAB_LIST.length} từ vựng · {DIALOGUE_LESSONS.length} bài khoá ·{' '}
-            {GRAMMAR_POINTS.length} điểm ngữ pháp · {SPEAKING_PROMPTS.length} câu luyện nói
+            {totalVocabOnWeb} từ vựng ({VOCAB_LIST.length} giáo trình + {userVocabCount} user thêm) ·{' '}
+            {DIALOGUE_LESSONS.length} bài khoá · {GRAMMAR_POINTS.length} điểm ngữ pháp ·{' '}
+            {SPEAKING_PROMPTS.length} câu luyện nói
           </p>
         </div>
 

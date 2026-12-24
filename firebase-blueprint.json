@@ -226,6 +226,23 @@
         }
       },
       "required": ["ownerId", "type", "title", "detail", "xpEarned", "level", "createdAt"]
+    },
+    "PublicStats": {
+      "title": "PublicStats",
+      "description": "Public aggregate counter (non-PII) tracking total vocabulary cards added by learners.",
+      "type": "object",
+      "properties": {
+        "totalUserVocab": {
+          "type": "number",
+          "description": "Total number of custom vocabulary entries created by users across the app."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last count update."
+        }
+      },
+      "required": ["totalUserVocab", "updatedAt"]
     }
   },
   "firestore": {
@@ -240,6 +257,10 @@
     "/users/{userId}/studyHistory/{entryId}": {
       "schema": { "$ref": "#/entities/StudyHistoryEntry" },
       "description": "Chronological learning history log owned exclusively by userId."
+    },
+    "/stats/public": {
+      "schema": { "$ref": "#/entities/PublicStats" },
+      "description": "Non-PII global vocabulary counter document readable by all visitors."
     }
   }
 }

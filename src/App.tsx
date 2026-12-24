@@ -10,13 +10,15 @@ import { GrammarView } from './components/GrammarView';
 import { QuizView } from './components/QuizView';
 import { SpeakingView } from './components/SpeakingView';
 import { Snowfall } from './components/Snowfall';
-import { Snowflake } from 'lucide-react';
+import { Moon, Snowflake, Sun } from 'lucide-react';
 import { auth, testFirestoreConnection } from './lib/firebase';
 import {
+  adjustGlobalUserVocabCount,
   appendStudyHistory,
   createCustomVocab,
   loadCloudProgress,
   loadCustomVocab,
+  loadPublicUserVocabCount,
   loadStudyHistory,
   mergeLearningProgress,
   removeCustomVocab,
@@ -46,6 +48,7 @@ import type {
 
 const STORAGE_KEY = 'twinzhongwen_hsk_progress_v1';
 const SNOW_PREF_KEY = 'twinzhongwen_snow_enabled_v1';
+const THEME_PREF_KEY = 'twinzhongwen_theme_v1';
 
 function loadSnowPref(): boolean {
   if (typeof window === 'undefined') return true;
@@ -54,6 +57,18 @@ function loadSnowPref(): boolean {
     return raw === null ? true : raw === '1';
   } catch {
     return true;
+  }
+}
+
+function loadThemePref(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(THEME_PREF_KEY);
+    if (raw === 'dark') return true;
+    if (raw === 'light') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
   }
 }
 
@@ -101,7 +116,9 @@ export function App() {
 
   const [customVocab, setCustomVocab] = useState<CustomVocabItem[]>([]);
   const [history, setHistory] = useState<StudyHistoryItem[]>([]);
+  const [globalUserVocabCount, setGlobalUserVocabCount] = useState<number | null>(null);
   const [snowEnabled, setSnowEnabled] = useState<boolean>(loadSnowPref);
+  const [darkMode, setDarkMode] = useState<boolean>(loadThemePref);
 
   useEffect(() => {
     try {
@@ -111,6 +128,15 @@ export function App() {
     }
   }, [snowEnabled]);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      window.localStorage.setItem(THEME_PREF_KEY, darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
+
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const saveTimerRef = useRef<number | null>(null);
@@ -118,6 +144,9 @@ export function App() {
 
   useEffect(() => {
     void testFirestoreConnection();
+    void loadPublicUserVocabCount().then((count) => {
+      if (count !== null) setGlobalUserVocabCount(count);
+    });
   }, []);
 
   useEffect(() => {
@@ -360,6 +389,10 @@ export function App() {
     }
     const created = await createCustomVocab(user.uid, input);
     setCustomVocab((prev) => [created, ...prev]);
+    void adjustGlobalUserVocabCount(1).then((next) => {
+      if (next !== null) setGlobalUserVocabCount(next);
+      else setGlobalUserVocabCount((prev) => (prev ?? customVocab.length) + 1);
+    });
     logHistory({
       type: 'custom_vocab',
       title: `Thêm từ mới: ${created.hanzi}`,
@@ -390,6 +423,10 @@ export function App() {
     setCustomVocab((prev) => prev.filter((w) => w.id !== wordId));
     try {
       await removeCustomVocab(user.uid, wordId);
+      void adjustGlobalUserVocabCount(-1).then((next) => {
+        if (next !== null) setGlobalUserVocabCount(next);
+        else setGlobalUserVocabCount((prev) => Math.max(0, (prev ?? 1) - 1));
+      });
     } catch {
       setCustomVocab(backup);
     }
@@ -420,6 +457,8 @@ export function App() {
         <AppHeader
           activeTab={activeTab}
           user={user}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           onNavigate={(tab) => navigate(tab)}
           onOpenAuth={() => openAuth('login')}
         />
@@ -428,6 +467,7 @@ export function App() {
         {activeTab === 'roadmap' && (
           <RoadmapView
             progress={progress}
+            userVocabCount={Math.max(globalUserVocabCount ?? 0, customVocab.length)}
             onOpenModule={(level, tab) => navigate(tab, level)}
             onStartSpeaking={() => navigate('speaking', activeLevel)}
           />
@@ -437,6 +477,7 @@ export function App() {
           <VocabView
             level={activeLevel}
             progress={progress}
+            userVocabCount={Math.max(globalUserVocabCount ?? 0, customVocab.length)}
             onToggleMastered={handleToggleMastered}
             onSelectLevel={(lvl) => navigate('vocab', lvl)}
             onSelectTab={(tab) => navigate(tab, activeLevel)}
@@ -496,6 +537,8 @@ export function App() {
             progress={progress}
             customVocab={customVocab}
             history={history}
+            userVocabCount={Math.max(globalUserVocabCount ?? 0, customVocab.length)}
+            onGlobalVocabCountSynced={(count) => setGlobalUserVocabCount(count)}
             onOpenAuth={openAuth}
             onSignOut={() => void handleSignOut()}
             onAddCustomVocab={handleAddCustomVocab}
@@ -523,10 +566,22 @@ export function App() {
               Chương trình tự học tiếng Trung theo lộ trình HSK 3.0 (cấp 1–6) · Phiên bản Giáng sinh
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <p className="hidden lg:block">
               Giọng đọc và chấm phát âm chạy ngay trên trình duyệt.
             </p>
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#CFDAD4] bg-white px-3.5 py-1.5 font-medium text-[#142620] transition-colors hover:bg-[#EFF4F1] active:scale-[0.98]"
+            >
+              {darkMode ? (
+                <Sun className="h-3.5 w-3.5 text-[#F4C96B]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#142620]" />
+              )}
+              <span>Giao diện: {darkMode ? 'Tối' : 'Sáng'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setSnowEnabled((prev) => !prev)}

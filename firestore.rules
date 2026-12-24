@@ -20,6 +20,11 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'ndtwws99@gmail.com';
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -108,10 +113,47 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidPublicStats(data) {
+      return data.keys().hasAll(['totalUserVocab', 'updatedAt'])
+        && data.keys().hasOnly(['totalUserVocab', 'updatedAt'])
+        && data.totalUserVocab is number
+        && data.totalUserVocab >= 0
+        && data.totalUserVocab <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    // Public non-PII aggregate vocabulary counter
+    match /stats/public {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidPublicStats(incoming())
+        && (isAdmin() || incoming().totalUserVocab == 1)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidPublicStats(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalUserVocab', 'updatedAt'])
+        && (
+          isAdmin()
+          || incoming().totalUserVocab == existing().totalUserVocab + 1
+          || incoming().totalUserVocab == existing().totalUserVocab - 1
+        );
+
+      allow delete: if false;
+    }
+
+    // Admin collection-group read access for recounting user-added vocabulary
+    match /{path=**}/customVocab/{wordId} {
+      allow list: if isAdmin();
+    }
+
     // Private learner document & HSK 3.0 progress summary
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
-      allow list: if false;
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
 
       allow create: if isValidId(userId)
         && isOwner(userId)

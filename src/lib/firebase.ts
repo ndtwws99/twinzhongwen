@@ -89,7 +89,11 @@ export async function testFirestoreConnection(): Promise<void> {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      console.warn(
+        `Chưa kết nối được Firestore database "(default)" của dự án "${firebaseConfig.projectId}". ` +
+          'Hãy tạo Firestore Database trong Firebase Console và publish firestore.rules để bật đồng bộ đám mây. ' +
+          'Tiến độ học vẫn được lưu cục bộ bình thường.',
+      );
     }
   }
 }

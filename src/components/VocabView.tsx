@@ -26,6 +26,7 @@ import type { AppTab, HskLevel, LearningProgress } from '../types';
 interface VocabViewProps {
   level: HskLevel;
   progress: LearningProgress;
+  userVocabCount: number;
   onToggleMastered: (id: string) => void;
   onSelectLevel: (level: HskLevel) => void;
   onSelectTab: (tab: AppTab) => void;
@@ -35,6 +36,7 @@ interface VocabViewProps {
 export function VocabView({
   level,
   progress,
+  userVocabCount,
   onToggleMastered,
   onSelectLevel,
   onSelectTab,
@@ -608,8 +610,8 @@ export function VocabView({
       {/* Compact dataset export & Cloudinary backup bar */}
       <div className="mt-8 rounded-xl border border-[#DCE4E0] bg-white p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[#142620]">
-            Kho dữ liệu giáo trình HSK 1–6 ({VOCAB_LIST.length} từ)
+          <p className="text-sm font-bold text-[#142620] tabular-nums">
+            Kho từ vựng toàn web: {VOCAB_LIST.length + userVocabCount} từ ({VOCAB_LIST.length} giáo trình + {userVocabCount} user thêm)
           </p>
           <p className="mt-0.5 text-xs text-[#4D635B]">
             Đã lưu sẵn trực tiếp trong ứng dụng để học ngoại tuyến nhanh. Bạn có thể tải tệp JSON hoặc sao lưu lên Cloudinary.

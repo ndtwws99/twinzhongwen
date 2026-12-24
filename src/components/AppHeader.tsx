@@ -1,10 +1,22 @@
-import { BookOpen, FileText, Map, Mic, Snowflake, Trophy, UserCircle2 } from 'lucide-react';
+import {
+  BookOpen,
+  FileText,
+  Map,
+  Mic,
+  Moon,
+  Snowflake,
+  Sun,
+  Trophy,
+  UserCircle2,
+} from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { AppTab } from '../types';
 
 interface AppHeaderProps {
   activeTab: AppTab;
   user: User | null;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
   onNavigate: (tab: AppTab) => void;
   onOpenAuth: () => void;
 }
@@ -17,7 +29,14 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Map }[] = [
   { id: 'speaking', label: 'Phát âm', icon: Mic },
 ];
 
-export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeaderProps) {
+export function AppHeader({
+  activeTab,
+  user,
+  darkMode,
+  onToggleDarkMode,
+  onNavigate,
+  onOpenAuth,
+}: AppHeaderProps) {
   const shortName =
     user?.displayName?.trim().split(/\s+/).slice(-1)[0] ||
     user?.email?.split('@')[0] ||
@@ -71,12 +90,26 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
             })}
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleDarkMode}
+              aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+              title={darkMode ? 'Chế độ sáng' : 'Chế độ tối'}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#CFDAD4] bg-white text-[#142620] transition-colors hover:bg-[#EFF4F1] active:scale-[0.96]"
+            >
+              {darkMode ? (
+                <Sun className="h-[18px] w-[18px] text-[#F4C96B]" />
+              ) : (
+                <Moon className="h-[18px] w-[18px] text-[#142620]" />
+              )}
+            </button>
+
             {user ? (
               <button
                 type="button"
                 onClick={() => onNavigate('account')}
-                className={`inline-flex min-h-[40px] max-w-[140px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors sm:max-w-[160px] sm:gap-2 sm:px-3.5 sm:py-2 ${
+                className={`inline-flex min-h-[40px] max-w-[120px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition-colors sm:max-w-[160px] sm:gap-2 sm:px-3.5 sm:py-2 ${
                   activeTab === 'account'
                     ? 'border-[#142620] bg-[#142620] text-white'
                     : 'border-[#CFDAD4] bg-white text-[#142620] hover:bg-[#EFF4F1]'
@@ -89,7 +122,7 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex min-h-[40px] items-center whitespace-nowrap shrink-0 rounded-lg bg-[#C42B2B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#A32222] active:scale-[0.98] sm:px-4 sm:py-2"
+                className="inline-flex min-h-[40px] items-center whitespace-nowrap shrink-0 rounded-lg bg-[#C42B2B] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#A32222] active:scale-[0.98] sm:px-4 sm:py-2"
               >
                 Đăng nhập
               </button>

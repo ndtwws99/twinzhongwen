@@ -1,14 +1,36 @@
 import { initializeApp } from 'firebase/app';
+import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyCIkp6KOhtU4jRepb5iHznKjZbQ1O51w-w',
+  authDomain: 'twinzhongwen.firebaseapp.com',
+  projectId: 'twinzhongwen',
+  storageBucket: 'twinzhongwen.firebasestorage.app',
+  messagingSenderId: '967148167566',
+  appId: '1:967148167566:web:a7d310f44b22f0fc6dc4df',
+  measurementId: 'G-MW6JXM5X3W',
+};
 
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+if (typeof window !== 'undefined') {
+  void isAnalyticsSupported()
+    .then((supported) => {
+      if (supported) {
+        getAnalytics(app);
+      }
+    })
+    .catch(() => {
+      // Ignore analytics errors in restricted browsers or ad-blockers
+    });
+}
 
 export enum OperationType {
   CREATE = 'create',

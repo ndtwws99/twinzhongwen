@@ -34,6 +34,8 @@ function mapFirebaseAuthError(code: string): string {
       return 'Cửa sổ đăng nhập Google đã được đóng trước khi hoàn tất.';
     case 'auth/popup-blocked':
       return 'Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép popup rồi thử lại.';
+    case 'auth/unauthorized-domain':
+      return 'Tên miền hiện tại chưa được cấp phép trong Firebase Console (Authentication → Settings → Authorized domains).';
     case 'auth/too-many-requests':
       return 'Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.';
     default:

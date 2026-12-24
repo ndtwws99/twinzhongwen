@@ -97,7 +97,7 @@ export async function loadCloudProgress(uid: string): Promise<Partial<LearningPr
       lastStudyDate: typeof data.lastStudyDate === 'string' ? data.lastStudyDate : undefined,
       lastLevel: typeof data.lastLevel === 'number' ? sanitizeLevel(data.lastLevel) : 1,
       lastTab: typeof data.lastTab === 'string' ? (data.lastTab as LearningProgress['lastTab']) : 'roadmap',
-      masteredIds: Array.isArray(data.masteredIds) ? data.masteredIds.slice(0, 200) : [],
+      masteredIds: Array.isArray(data.masteredIds) ? data.masteredIds.slice(0, 1000) : [],
       completedDialogues: Array.isArray(data.completedDialogues)
         ? data.completedDialogues.slice(0, 60)
         : [],
@@ -136,7 +136,7 @@ export async function saveCloudProgress(
         : new Date().toISOString().slice(0, 10),
       lastLevel: sanitizeLevel(progress.lastLevel),
       lastTab: progress.lastTab,
-      masteredIds: progress.masteredIds.slice(0, 200),
+      masteredIds: progress.masteredIds.slice(0, 1000),
       completedDialogues: progress.completedDialogues.slice(0, 60),
       completedGrammar: progress.completedGrammar.slice(0, 60),
       quizBestScores: serializeQuizScores(progress.quizBestScores),
@@ -353,7 +353,7 @@ export function mergeLearningProgress(
 ): LearningProgress {
   const masteredIds = Array.from(
     new Set([...(local.masteredIds ?? []), ...(cloud.masteredIds ?? [])]),
-  ).slice(0, 200);
+  ).slice(0, 1000);
   const completedDialogues = Array.from(
     new Set([...(local.completedDialogues ?? []), ...(cloud.completedDialogues ?? [])]),
   ).slice(0, 60);

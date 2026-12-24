@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  CloudUpload,
+  Copy,
+  Download,
   RotateCw,
   Search,
   Star,
@@ -9,6 +13,7 @@ import {
 } from 'lucide-react';
 import { VOCAB_LIST } from '../data/vocab';
 import { getLevelMeta } from '../data/levels';
+import { downloadVocabJson, uploadJsonToCloudinary } from '../lib/cloudinary';
 import {
   VOCAB_CHUNK_SIZE,
   chunkVocabulary,
@@ -41,6 +46,10 @@ export function VocabView({
   const [chunkIndex, setChunkIndex] = useState<number>(-1);
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedUrl, setUploadedUrl] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   const meta = getLevelMeta(level);
   const masteredSet = useMemo(() => new Set(progress.masteredIds), [progress.masteredIds]);
@@ -88,6 +97,43 @@ export function VocabView({
     if (activePool.length === 0) return;
     setIsFlipped(false);
     setCardIndex((prev) => (prev + 1) % activePool.length);
+  };
+
+  const handleUploadCloudinary = async () => {
+    setUploading(true);
+    setUploadError('');
+    setCopiedUrl(false);
+    try {
+      const result = await uploadJsonToCloudinary(
+        {
+          version: 'hsk1-6-600',
+          updatedAt: new Date().toISOString(),
+          total: VOCAB_LIST.length,
+          items: VOCAB_LIST,
+        },
+        'twinzhongwen-hsk1-6-vocab.json',
+      );
+      setUploadedUrl(result.secureUrl);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể tải tệp JSON lên Cloudinary lúc này.',
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleCopyUrl = async () => {
+    if (!uploadedUrl) return;
+    try {
+      await navigator.clipboard.writeText(uploadedUrl);
+      setCopiedUrl(true);
+      window.setTimeout(() => setCopiedUrl(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
   };
 
   return (
@@ -558,6 +604,63 @@ export function VocabView({
           </div>
         </>
       )}
+
+      {/* Compact dataset export & Cloudinary backup bar */}
+      <div className="mt-8 rounded-xl border border-[#DCE4E0] bg-white p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-[#142620]">
+            Kho dữ liệu giáo trình HSK 1–6 ({VOCAB_LIST.length} từ)
+          </p>
+          <p className="mt-0.5 text-xs text-[#4D635B]">
+            Đã lưu sẵn trực tiếp trong ứng dụng để học ngoại tuyến nhanh. Bạn có thể tải tệp JSON hoặc sao lưu lên Cloudinary.
+          </p>
+          {uploadError && (
+            <p role="alert" className="mt-2 text-xs font-medium text-[#A62626]">
+              Lỗi tải lên: {uploadError}
+            </p>
+          )}
+          {uploadedUrl && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <a
+                href={uploadedUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="max-w-full truncate text-xs font-semibold text-[#1B5E3F] underline underline-offset-2"
+              >
+                {uploadedUrl}
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyUrl()}
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#CFDAD4] bg-[#F5F9F7] px-2.5 text-xs font-semibold text-[#142620] hover:bg-[#E9F0EC]"
+              >
+                {copiedUrl ? <Check className="h-3.5 w-3.5 text-[#1B5E3F]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedUrl ? 'Đã chép' : 'Chép link'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-3 flex shrink-0 flex-col gap-2 sm:mt-0 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => downloadVocabJson(VOCAB_LIST)}
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#CFDAD4] bg-white px-3.5 py-2 text-xs font-semibold text-[#142620] transition-colors hover:bg-[#EFF4F1]"
+          >
+            <Download className="h-4 w-4" />
+            Tải JSON
+          </button>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => void handleUploadCloudinary()}
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#1B5E3F] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#144A31] disabled:opacity-60"
+          >
+            <CloudUpload className="h-4 w-4" />
+            {uploading ? 'Đang tải lên...' : 'Lưu lên Cloudinary'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

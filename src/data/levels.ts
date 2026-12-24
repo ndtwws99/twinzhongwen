@@ -7,9 +7,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Chào hỏi & sinh hoạt cơ bản',
     description:
       'Chào hỏi, giới thiệu bản thân, gia đình, số đếm, thời gian, ăn uống, mua sắm và những mẫu câu giao tiếp hằng ngày thiết yếu nhất.',
-    accent: '#2E7D32',
-    accentSoft: '#EAF4EA',
-    accentDark: '#1F5A22',
+    accent: '#1B5E3F',
+    accentSoft: '#E9F3EE',
+    accentDark: '#13442D',
   },
   {
     level: 2,
@@ -17,9 +17,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Học tập, đi lại & hỏi đường',
     description:
       'Trao đổi về lịch trình, sở thích, thời tiết, phương tiện di chuyển và diễn đạt mong muốn trong các tình huống đời sống quen thuộc.',
-    accent: '#1565C0',
-    accentSoft: '#E9F2FC',
-    accentDark: '#0D47A1',
+    accent: '#1D4E89',
+    accentSoft: '#EBF1F8',
+    accentDark: '#133661',
   },
   {
     level: 3,
@@ -27,9 +27,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Công việc, du lịch & cảm xúc',
     description:
       'Kể lại sự việc, mô tả trải nghiệm cá nhân, so sánh lựa chọn và tham gia hội thoại dài hơn về học tập, công việc và văn hoá.',
-    accent: '#C25E00',
-    accentSoft: '#FDF1E5',
-    accentDark: '#924600',
+    accent: '#B55B19',
+    accentSoft: '#FBF1E8',
+    accentDark: '#87410F',
   },
   {
     level: 4,
@@ -37,9 +37,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Thảo luận & lập luận rõ ràng',
     description:
       'Trình bày quan điểm cá nhân, giải thích nguyên nhân – kết quả và đọc hiểu các bài viết ngắn về xã hội, nghề nghiệp và đời sống hiện đại.',
-    accent: '#6D3B9E',
-    accentSoft: '#F3ECF9',
-    accentDark: '#4F2875',
+    accent: '#6B3A7D',
+    accentSoft: '#F3EDF6',
+    accentDark: '#4D275B',
   },
   {
     level: 5,
@@ -47,9 +47,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Báo chí, chuyên đề & sắc thái',
     description:
       'Sử dụng linh hoạt các cấu trúc nâng cao, phân tích vấn đề xã hội, hiểu bài phát biểu và văn bản báo chí, thương mại tiếng Trung.',
-    accent: '#0E7490',
-    accentSoft: '#E6F5F8',
-    accentDark: '#0B556B',
+    accent: '#0E6B7D',
+    accentSoft: '#E7F4F7',
+    accentDark: '#094D5A',
   },
   {
     level: 6,
@@ -57,9 +57,9 @@ export const HSK_LEVELS: HskLevelMeta[] = [
     subtitle: 'Học thuật, văn hoá & tinh tế',
     description:
       'Nắm vững từ vựng trang trọng, thành ngữ điển cố và diễn đạt sắc bén trong các văn bản nghiên cứu, đàm phán và thuyết trình chuyên sâu.',
-    accent: '#B92C24',
-    accentSoft: '#FBECEB',
-    accentDark: '#8C1F19',
+    accent: '#A62626',
+    accentSoft: '#FAECEC',
+    accentDark: '#7D1B1B',
   },
 ];
 

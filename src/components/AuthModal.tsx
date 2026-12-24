@@ -158,32 +158,36 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211B]/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#142620]/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[#DCE3DB] bg-white p-6 shadow-xl sm:p-8">
+      <div className="pb-safe relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[#DCE4E0] bg-white p-6 shadow-xl sm:rounded-2xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#CFDAD4] sm:hidden"
+        />
         <button
           type="button"
           onClick={onClose}
           aria-label="Đóng khung đăng nhập"
-          className="absolute right-4 top-4 rounded-lg p-2 text-[#56635A] transition-colors hover:bg-[#F3F6F2] hover:text-[#17211B]"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-[#4D635B] transition-colors hover:bg-[#EFF4F1] hover:text-[#142620] sm:right-4 sm:top-4"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div>
-          <p className="text-xs font-semibold text-[#D63A2F]">
+          <p className="text-xs font-semibold text-[#C42B2B]">
             TwinZhongwen · Đồng bộ tài khoản
           </p>
           <h2
             id="auth-modal-title"
-            className="mt-1 text-2xl font-extrabold tracking-tight text-[#17211B]"
+            className="mt-1 text-2xl font-extrabold tracking-tight text-[#142620]"
           >
             {mode === 'login' ? 'Đăng nhập tài khoản' : 'Tạo tài khoản mới'}
           </h2>
-          <p className="mt-1.5 text-sm text-[#56635A]">
+          <p className="mt-1.5 text-sm text-[#4D635B]">
             Lưu lịch sử học tập, chuỗi ngày XP và kho từ vựng cá nhân xuyên suốt mọi thiết bị.
           </p>
         </div>

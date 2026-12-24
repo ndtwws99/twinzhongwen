@@ -273,57 +273,57 @@ export function AccountView({
       <div
         role="tablist"
         aria-label="Dữ liệu tài khoản"
-        className="flex w-fit items-center gap-1 rounded-lg bg-[#EAF0E9] p-1"
+        className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-[#E9F0EC] p-1 sm:flex sm:w-fit"
       >
         <button
           type="button"
           role="tab"
           aria-selected={section === 'vocab'}
           onClick={() => setSection('vocab')}
-          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
             section === 'vocab'
-              ? 'bg-white text-[#17211B] shadow-sm'
-              : 'text-[#56635A] hover:text-[#17211B]'
+              ? 'bg-white text-[#142620] shadow-sm'
+              : 'text-[#4D635B] hover:text-[#142620]'
           }`}
         >
-          <BookMarked className="h-4 w-4" />
-          Từ vựng đã lưu ({customVocab.length})
+          <BookMarked className="h-4 w-4 shrink-0" />
+          <span className="truncate">Từ vựng ({customVocab.length})</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={section === 'history'}
           onClick={() => setSection('history')}
-          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
             section === 'history'
-              ? 'bg-white text-[#17211B] shadow-sm'
-              : 'text-[#56635A] hover:text-[#17211B]'
+              ? 'bg-white text-[#142620] shadow-sm'
+              : 'text-[#4D635B] hover:text-[#142620]'
           }`}
         >
-          <Clock className="h-4 w-4" />
-          Lịch sử học tập ({history.length})
+          <Clock className="h-4 w-4 shrink-0" />
+          <span className="truncate">Lịch sử ({history.length})</span>
         </button>
       </div>
 
       {section === 'vocab' ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Add Form */}
           <form
             onSubmit={handleAdd}
-            className="h-fit space-y-4 rounded-2xl border border-[#E0E6DF] bg-white p-6 lg:col-span-5"
+            className="h-fit space-y-4 rounded-2xl border border-[#DCE4E0] bg-white p-5 sm:p-6 lg:col-span-5"
           >
-            <h2 className="text-lg font-extrabold text-[#17211B]">
+            <h2 className="text-lg font-extrabold text-[#142620]">
               Thêm từ vựng cá nhân
             </h2>
-            <p className="text-xs text-[#56635A]">
+            <p className="text-xs text-[#4D635B]">
               Lưu những từ mới bạn gặp khi đọc báo, xem phim hoặc giao tiếp hằng ngày.
             </p>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="cv-hanzi"
-                  className="mb-1 block text-xs font-semibold text-[#344038]"
+                  className="mb-1 block text-xs font-semibold text-[#294037]"
                 >
                   Chữ Hán *
                 </label>
@@ -334,13 +334,13 @@ export function AccountView({
                   value={hanzi}
                   onChange={(e) => setHanzi(e.target.value)}
                   placeholder="例如：加油"
-                  className="w-full rounded-lg border border-[#D4DDD3] bg-white px-3 py-2 text-sm font-zh text-[#17211B] focus:border-[#D63A2F] focus:outline-none"
+                  className="min-h-[42px] w-full rounded-lg border border-[#CFDAD4] bg-white px-3 py-2 text-sm font-zh text-[#142620] focus:border-[#C42B2B] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="cv-pinyin"
-                  className="mb-1 block text-xs font-semibold text-[#344038]"
+                  className="mb-1 block text-xs font-semibold text-[#294037]"
                 >
                   Pinyin *
                 </label>
@@ -351,7 +351,7 @@ export function AccountView({
                   value={pinyin}
                   onChange={(e) => setPinyin(e.target.value)}
                   placeholder="jiāyóu"
-                  className="w-full rounded-lg border border-[#D4DDD3] bg-white px-3 py-2 text-sm text-[#17211B] focus:border-[#D63A2F] focus:outline-none"
+                  className="min-h-[42px] w-full rounded-lg border border-[#CFDAD4] bg-white px-3 py-2 text-sm text-[#142620] focus:border-[#C42B2B] focus:outline-none"
                 />
               </div>
             </div>
@@ -359,7 +359,7 @@ export function AccountView({
             <div>
               <label
                 htmlFor="cv-meaning"
-                className="mb-1 block text-xs font-semibold text-[#344038]"
+                className="mb-1 block text-xs font-semibold text-[#294037]"
               >
                 Nghĩa tiếng Việt *
               </label>
@@ -370,7 +370,7 @@ export function AccountView({
                 value={meaning}
                 onChange={(e) => setMeaning(e.target.value)}
                 placeholder="cố lên"
-                className="w-full rounded-lg border border-[#D4DDD3] bg-white px-3 py-2 text-sm text-[#17211B] focus:border-[#D63A2F] focus:outline-none"
+                className="min-h-[42px] w-full rounded-lg border border-[#CFDAD4] bg-white px-3 py-2 text-sm text-[#142620] focus:border-[#C42B2B] focus:outline-none"
               />
             </div>
 

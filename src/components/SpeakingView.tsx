@@ -157,98 +157,100 @@ export function SpeakingView({
       />
 
       {!currentPrompt ? (
-        <div className="rounded-2xl border border-[#E0E6DF] bg-white p-10 text-center text-sm text-[#56635A]">
+        <div className="rounded-2xl border border-[#DCE4E0] bg-white p-8 text-center text-sm text-[#4D635B] sm:p-10">
           Chưa có câu luyện nói cho cấp độ này.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Prompt List */}
-          <aside className="space-y-2.5 lg:col-span-4">
-            <h2 className="mb-3 text-xs font-semibold text-[#56635A]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Prompt List: swipeable row on mobile/tablet, vertical sidebar on desktop */}
+          <aside className="lg:col-span-4">
+            <h2 className="mb-2.5 text-xs font-semibold text-[#4D635B] lg:mb-3">
               Câu mẫu luyện nói HSK {level} ({prompts.length})
             </h2>
-            {prompts.map((item, idx) => {
-              const selected = item.id === currentPrompt.id;
-              const best = progress.speakingBestScores[item.id];
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectPrompt(item.id)}
-                  className={`w-full rounded-xl border p-4 text-left transition-colors ${
-                    selected
-                      ? 'border-[#17211B] bg-white shadow-sm'
-                      : 'border-[#E0E6DF] bg-white/70 hover:border-[#BAC5B9] hover:bg-white'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-zh text-base font-bold text-[#17211B]">
-                      {String(idx + 1).padStart(2, '0')}. {item.hanzi}
-                    </span>
-                    {best !== undefined && (
-                      <span
-                        className={`font-mono-num shrink-0 text-xs font-bold ${
-                          best >= 70 ? 'text-[#2E7D32]' : 'text-[#C25E00]'
-                        }`}
-                      >
-                        {best}%
+            <div className="no-scrollbar -mx-4 flex flex-nowrap gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-2.5 lg:overflow-visible lg:px-0 lg:pb-0">
+              {prompts.map((item, idx) => {
+                const selected = item.id === currentPrompt.id;
+                const best = progress.speakingBestScores[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectPrompt(item.id)}
+                    className={`w-[240px] shrink-0 rounded-xl border p-4 text-left transition-colors sm:w-[270px] lg:w-full ${
+                      selected
+                        ? 'border-[#142620] bg-white shadow-sm'
+                        : 'border-[#DCE4E0] bg-white/75 hover:border-[#B5C4BC] hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-zh text-sm font-bold text-[#142620] sm:text-base">
+                        {String(idx + 1).padStart(2, '0')}. {item.hanzi}
                       </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-[#56635A]">{item.vi}</p>
-                </button>
-              );
-            })}
+                      {best !== undefined && (
+                        <span
+                          className={`font-mono-num shrink-0 text-xs font-bold ${
+                            best >= 70 ? 'text-[#1B5E3F]' : 'text-[#B55B19]'
+                          }`}
+                        >
+                          {best}%
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 line-clamp-1 text-xs text-[#4D635B]">{item.vi}</p>
+                  </button>
+                );
+              })}
+            </div>
           </aside>
 
           {/* Main Studio */}
           <div className="space-y-5 lg:col-span-8">
-            <div className="rounded-2xl border border-[#E0E6DF] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold text-[#56635A]">
+            <div className="rounded-2xl border border-[#DCE4E0] bg-white p-5 sm:p-8">
+              <p className="text-xs font-semibold text-[#4D635B]">
                 Bước 1 · Nghe mẫu và chú ý thanh điệu
               </p>
 
-              <div className="mt-4 rounded-xl border border-[#EEF2ED] bg-[#FAFBF9] p-6 text-center">
-                <p className="font-zh text-3xl font-bold leading-snug text-[#17211B] sm:text-4xl">
+              <div className="mt-4 rounded-xl border border-[#E6ECE9] bg-[#F8FBFA] p-5 text-center sm:p-6">
+                <p className="font-zh text-2xl font-bold leading-snug text-[#142620] sm:text-3xl lg:text-4xl">
                   {currentPrompt.hanzi}
                 </p>
-                <p className="mt-2.5 text-base font-semibold text-[#D63A2F]">
+                <p className="mt-2.5 text-sm font-semibold text-[#C42B2B] sm:text-base">
                   {currentPrompt.pinyin}
                 </p>
-                <p className="mt-1.5 text-sm text-[#56635A]">{currentPrompt.vi}</p>
+                <p className="mt-1.5 text-sm text-[#4D635B]">{currentPrompt.vi}</p>
 
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => speakChinese(currentPrompt.hanzi, { rate: 0.9 })}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#DCE3DB] bg-white px-4 py-2 text-sm font-semibold text-[#17211B] hover:bg-[#F3F6F2]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#D4DDD8] bg-white px-4 py-2 text-sm font-semibold text-[#142620] hover:bg-[#EFF4F1] sm:flex-none"
                   >
-                    <Volume2 className="h-4 w-4 text-[#D63A2F]" />
+                    <Volume2 className="h-4 w-4 text-[#C42B2B]" />
                     Nghe đọc mẫu
                   </button>
                   <button
                     type="button"
                     onClick={() => speakChinese(currentPrompt.hanzi, { rate: 0.65 })}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#DCE3DB] bg-white px-4 py-2 text-sm font-medium text-[#56635A] hover:bg-[#F3F6F2]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#D4DDD8] bg-white px-4 py-2 text-sm font-medium text-[#4D635B] hover:bg-[#EFF4F1] sm:flex-none"
                   >
                     Nghe chậm
                   </button>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#56635A]">
-                <strong className="font-semibold text-[#17211B]">Gợi ý phát âm:</strong>{' '}
+              <p className="mt-4 text-sm leading-relaxed text-[#4D635B]">
+                <strong className="font-semibold text-[#142620]">Gợi ý phát âm:</strong>{' '}
                 {currentPrompt.tip}
               </p>
 
               {/* Step 2: Mic Recording */}
-              <div className="mt-7 border-t border-[#EEF2ED] pt-6">
-                <p className="text-xs font-semibold text-[#56635A]">
+              <div className="mt-6 border-t border-[#EDF2EF] pt-6 sm:mt-7">
+                <p className="text-xs font-semibold text-[#4D635B]">
                   Bước 2 · Bấm micro và đọc lại câu trên
                 </p>
 
                 {(inIframe || !speechSupported) && (
-                  <div className="mt-3 rounded-xl border border-[#F2C6C3] bg-[#FFF5F4] p-4 text-sm leading-relaxed text-[#7F1D1D]">
+                  <div className="mt-3 rounded-xl border border-[#F0C6C6] bg-[#FFF5F5] p-4 text-sm leading-relaxed text-[#7F1D1D]">
                     <p className="flex items-start gap-2 font-semibold">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>
@@ -265,19 +267,19 @@ export function SpeakingView({
                 )}
 
                 {errorMsg && (
-                  <div className="mt-3 rounded-xl border border-[#F2C6C3] bg-[#FFF5F4] px-4 py-3 text-sm text-[#8C1F19]">
+                  <div className="mt-3 rounded-xl border border-[#F0C6C6] bg-[#FFF5F5] px-4 py-3 text-sm text-[#8C1F19]">
                     {errorMsg}
                   </div>
                 )}
 
-                <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   <button
                     type="button"
                     onClick={handleToggleMic}
-                    className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white transition-colors ${
+                    className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white transition-colors active:scale-[0.98] sm:w-auto ${
                       listening
-                        ? 'bg-[#17211B] hover:bg-[#2A382F]'
-                        : 'bg-[#D63A2F] hover:bg-[#B92C24]'
+                        ? 'bg-[#142620] hover:bg-[#1E382F]'
+                        : 'bg-[#C42B2B] hover:bg-[#A32222]'
                     }`}
                   >
                     {listening ? (
@@ -301,7 +303,7 @@ export function SpeakingView({
                         setTranscript('');
                         setManualInput('');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE3DB] bg-white px-4 py-3 text-sm font-semibold text-[#56635A] hover:bg-[#F3F6F2]"
+                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#D4DDD8] bg-white px-4 py-3 text-sm font-semibold text-[#4D635B] hover:bg-[#EFF4F1] sm:w-auto"
                     >
                       <RotateCcw className="h-4 w-4" />
                       Đọc lại
@@ -311,28 +313,28 @@ export function SpeakingView({
 
                 {/* Result Panel */}
                 {result && (
-                  <div className="mt-6 rounded-xl border border-[#DCE3DB] bg-[#FAFBF9] p-5">
+                  <div className="mt-6 rounded-xl border border-[#D4DDD8] bg-[#F8FBFA] p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         {result.score >= 70 ? (
-                          <CheckCircle2 className="h-5 w-5 text-[#2E7D32]" />
+                          <CheckCircle2 className="h-5 w-5 text-[#1B5E3F]" />
                         ) : (
-                          <AlertCircle className="h-5 w-5 text-[#C25E00]" />
+                          <AlertCircle className="h-5 w-5 text-[#B55B19]" />
                         )}
-                        <span className="text-base font-bold text-[#17211B]">
+                        <span className="text-base font-bold text-[#142620]">
                           {result.levelLabel}
                         </span>
                       </div>
                       <span
                         className={`font-mono-num text-2xl font-extrabold ${
-                          result.score >= 70 ? 'text-[#2E7D32]' : 'text-[#C25E00]'
+                          result.score >= 70 ? 'text-[#1B5E3F]' : 'text-[#B55B19]'
                         }`}
                       >
                         {result.score}%
                       </span>
                     </div>
 
-                    <p className="mt-2 text-sm text-[#56635A]">{result.feedback}</p>
+                    <p className="mt-2 text-sm text-[#4D635B]">{result.feedback}</p>
 
                     <div className="mt-4 flex flex-wrap gap-2">
                       {result.chars.map((c, idx) => (
@@ -340,8 +342,8 @@ export function SpeakingView({
                           key={idx}
                           className={`font-zh inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg border px-2 text-xl font-bold ${
                             c.matched
-                              ? 'border-[#B8DDB9] bg-[#EAF4EA] text-[#1E5622]'
-                              : 'border-[#F2C6C3] bg-[#FDECEC] text-[#8C1F19]'
+                              ? 'border-[#B4D4C3] bg-[#E9F3EE] text-[#13442D]'
+                              : 'border-[#F0C6C6] bg-[#FDECEC] text-[#8C1F19]'
                           }`}
                         >
                           {c.char}
@@ -349,8 +351,8 @@ export function SpeakingView({
                       ))}
                     </div>
 
-                    <p className="mt-3 text-xs text-[#56635A]">
-                      Câu ghi nhận: <span className="font-zh font-medium text-[#17211B]">{transcript}</span> ({result.matchedCount}/{result.totalChars} chữ khớp)
+                    <p className="mt-3 text-xs text-[#4D635B]">
+                      Câu ghi nhận: <span className="font-zh font-medium text-[#142620]">{transcript}</span> ({result.matchedCount}/{result.totalChars} chữ khớp)
                     </p>
                   </div>
                 )}
@@ -362,11 +364,11 @@ export function SpeakingView({
                     if (!manualInput.trim()) return;
                     evaluateText(manualInput);
                   }}
-                  className="mt-6 border-t border-[#EEF2ED] pt-5"
+                  className="mt-6 border-t border-[#EDF2EF] pt-5"
                 >
                   <label
                     htmlFor="manual-pronunciation-check"
-                    className="block text-xs font-semibold text-[#56635A]"
+                    className="block text-xs font-semibold text-[#4D635B]"
                   >
                     Tự đối chiếu nhanh (gõ lại câu chữ Hán bạn nghe được)
                   </label>
@@ -377,11 +379,11 @@ export function SpeakingView({
                       value={manualInput}
                       onChange={(e) => setManualInput(e.target.value)}
                       placeholder="Nhập chữ Hán để chấm độ khớp từng ký tự..."
-                      className="flex-1 rounded-lg border border-[#D4DDD3] bg-white px-3.5 py-2.5 text-sm text-[#17211B] placeholder:text-[#7B877F] focus:border-[#D63A2F] focus:outline-none"
+                      className="min-h-[44px] flex-1 rounded-lg border border-[#CFDAD4] bg-white px-3.5 py-2.5 text-sm text-[#142620] placeholder:text-[#7B8B84] focus:border-[#C42B2B] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="whitespace-nowrap rounded-lg bg-[#17211B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2A382F]"
+                      className="min-h-[44px] whitespace-nowrap rounded-lg bg-[#142620] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E382F]"
                     >
                       Chấm độ khớp
                     </button>

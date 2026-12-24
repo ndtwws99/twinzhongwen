@@ -101,9 +101,9 @@ export function VocabView({
       />
 
       {/* Toolbar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-3 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+      <div className="mb-5 flex flex-col gap-3 lg:mb-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 lg:flex-1">
+          <div className="relative flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B786F]" />
             <input
               type="search"
@@ -115,7 +115,7 @@ export function VocabView({
               }}
               placeholder="Tìm chữ Hán, pinyin, nghĩa..."
               aria-label="Tìm từ vựng"
-              className="w-full rounded-lg border border-[#D4DDD3] bg-white py-2 pl-9 pr-3 text-sm text-[#17211B] placeholder:text-[#7B877F] focus:border-[#D63A2F] focus:outline-none"
+              className="min-h-[42px] w-full rounded-lg border border-[#CFDAD4] bg-white py-2 pl-9 pr-3 text-sm text-[#142620] placeholder:text-[#7B8B84] focus:border-[#C42B2B] focus:outline-none"
             />
           </div>
 
@@ -128,7 +128,7 @@ export function VocabView({
                 setCardIndex(0);
                 setIsFlipped(false);
               }}
-              className="rounded-lg border border-[#D4DDD3] bg-white px-3 py-2 text-sm font-medium text-[#17211B]"
+              className="min-h-[42px] rounded-lg border border-[#CFDAD4] bg-white px-3 py-2 text-sm font-medium text-[#142620]"
             >
               <option value={-1}>Tất cả · {levelWords.length} từ</option>
               {chunks.map((chunk, idx) => (
@@ -140,11 +140,11 @@ export function VocabView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:overflow-visible sm:pb-0">
           <div
             role="group"
             aria-label="Lọc trạng thái thuộc từ"
-            className="flex items-center gap-1 rounded-lg bg-[#EAF0E9] p-1"
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-[#E9F0EC] p-1"
           >
             {(
               [
@@ -161,10 +161,10 @@ export function VocabView({
                   setCardIndex(0);
                   setIsFlipped(false);
                 }}
-                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                   status === key
-                    ? 'bg-white text-[#17211B] shadow-sm'
-                    : 'text-[#56635A] hover:text-[#17211B]'
+                    ? 'bg-white text-[#142620] shadow-sm'
+                    : 'text-[#4D635B] hover:text-[#142620]'
                 }`}
               >
                 {label}
@@ -175,15 +175,15 @@ export function VocabView({
           <div
             role="group"
             aria-label="Chế độ hiển thị"
-            className="flex items-center gap-1 rounded-lg bg-[#EAF0E9] p-1"
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-[#E9F0EC] p-1"
           >
             <button
               type="button"
               onClick={() => setMode('flashcard')}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 mode === 'flashcard'
-                  ? 'bg-white text-[#17211B] shadow-sm'
-                  : 'text-[#56635A] hover:text-[#17211B]'
+                  ? 'bg-white text-[#142620] shadow-sm'
+                  : 'text-[#4D635B] hover:text-[#142620]'
               }`}
             >
               Thẻ lật
@@ -191,10 +191,10 @@ export function VocabView({
             <button
               type="button"
               onClick={() => setMode('list')}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 mode === 'list'
-                  ? 'bg-white text-[#17211B] shadow-sm'
-                  : 'text-[#56635A] hover:text-[#17211B]'
+                  ? 'bg-white text-[#142620] shadow-sm'
+                  : 'text-[#4D635B] hover:text-[#142620]'
               }`}
             >
               Danh sách
@@ -204,10 +204,9 @@ export function VocabView({
       </div>
 
       {/* Sub-status line */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#56635A] tabular-nums">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#4D635B] tabular-nums">
         <span>
-          Đã thuộc {masteredInLevel}/{levelWords.length} từ HSK {level} · bấm đánh dấu đã thuộc
-          (+2 XP mỗi từ mới)
+          Đã thuộc {masteredInLevel}/{levelWords.length} từ HSK {level} · +2 XP mỗi từ mới
         </span>
         {activePool.length > 0 && mode === 'flashcard' && (
           <span>
@@ -217,11 +216,11 @@ export function VocabView({
       </div>
 
       {activePool.length === 0 ? (
-        <div className="rounded-2xl border border-[#E0E6DF] bg-white p-12 text-center">
-          <p className="text-base font-semibold text-[#17211B]">
+        <div className="rounded-2xl border border-[#DCE4E0] bg-white p-8 text-center sm:p-12">
+          <p className="text-base font-semibold text-[#142620]">
             Không tìm thấy từ vựng phù hợp
           </p>
-          <p className="mt-1 text-sm text-[#56635A]">
+          <p className="mt-1 text-sm text-[#4D635B]">
             Thử xoá bộ lọc tìm kiếm hoặc chuyển sang nhóm “Tất cả”.
           </p>
           <button
@@ -230,7 +229,7 @@ export function VocabView({
               setSearch('');
               setStatus('all');
             }}
-            className="mt-5 rounded-lg bg-[#17211B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2A382F]"
+            className="mt-5 min-h-[44px] rounded-lg bg-[#142620] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1F3A31]"
           >
             Đặt lại bộ lọc
           </button>
@@ -238,7 +237,7 @@ export function VocabView({
       ) : mode === 'flashcard' && currentCard ? (
         <div className="mx-auto max-w-2xl">
           {/* Progress Bar */}
-          <div className="mb-5 h-2 w-full overflow-hidden rounded-full bg-[#E3EAE2]">
+          <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-[#E1E8E4] sm:mb-5">
             <div
               className="h-full rounded-full transition-all duration-300"
               style={{ width: `${progressPct}%`, backgroundColor: meta.accent }}
@@ -248,19 +247,19 @@ export function VocabView({
           {/* 3D Flip Card */}
           <div className="perspective-1000">
             <div
-              className={`relative min-h-[340px] w-full transition-transform duration-500 preserve-3d ${
+              className={`relative min-h-[370px] w-full transition-transform duration-500 preserve-3d sm:min-h-[390px] ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front */}
               <div
                 aria-hidden={isFlipped}
-                className={`backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#DCE3DB] bg-white p-8 shadow-sm ${
+                className={`backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#D4DDD8] bg-white p-5 shadow-sm sm:p-8 ${
                   isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-[#56635A]">
-                  <span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#4D635B]">
+                  <span className="truncate">
                     HSK {currentCard.level} · {currentCard.partOfSpeech}
                   </span>
                   <button
@@ -271,10 +270,10 @@ export function VocabView({
                         ? `Bỏ đánh dấu đã thuộc ${currentCard.hanzi}`
                         : `Đánh dấu đã thuộc ${currentCard.hanzi}`
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       masteredSet.has(currentCard.id)
                         ? 'bg-[#FDF4DF] text-[#9A6300]'
-                        : 'text-[#56635A] hover:bg-[#F3F6F2]'
+                        : 'text-[#4D635B] hover:bg-[#EFF4F1]'
                     }`}
                   >
                     <Star
@@ -288,34 +287,34 @@ export function VocabView({
                 <button
                   type="button"
                   onClick={() => setIsFlipped(true)}
-                  className="my-auto flex flex-col items-center justify-center py-6 text-center"
+                  className="my-auto flex flex-col items-center justify-center py-6 text-center active:scale-[0.99]"
                   aria-label="Lật thẻ để xem nghĩa tiếng Việt"
                 >
-                  <span className="font-zh text-6xl font-bold tracking-wide text-[#17211B] sm:text-7xl">
+                  <span className="font-zh text-5xl font-bold tracking-wide text-[#142620] sm:text-6xl lg:text-7xl">
                     {currentCard.hanzi}
                   </span>
-                  <span className="mt-3 text-xl font-semibold text-[#D63A2F]">
+                  <span className="mt-3 text-lg font-semibold text-[#C42B2B] sm:text-xl">
                     {currentCard.pinyin}
                   </span>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#6B786F]">
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#5D736B]">
                     <RotateCw className="h-3.5 w-3.5" />
                     Chạm để lật xem nghĩa tiếng Việt
                   </span>
                 </button>
 
-                <div className="flex items-center justify-center gap-3">
+                <div className="flex items-center justify-center gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => speakChinese(currentCard.hanzi, { rate: 0.9 })}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#DCE3DB] bg-[#F8FAF7] px-4 py-2 text-sm font-semibold text-[#17211B] transition-colors hover:bg-[#EDF2EC]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#D4DDD8] bg-[#F5F9F7] px-4 py-2 text-sm font-semibold text-[#142620] transition-colors hover:bg-[#E9F0EC] sm:flex-none"
                   >
-                    <Volume2 className="h-4 w-4 text-[#D63A2F]" />
+                    <Volume2 className="h-4 w-4 text-[#C42B2B]" />
                     Nghe đọc
                   </button>
                   <button
                     type="button"
                     onClick={() => speakChinese(currentCard.hanzi, { rate: 0.65 })}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#DCE3DB] bg-white px-4 py-2 text-sm font-medium text-[#56635A] transition-colors hover:bg-[#F3F6F2]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#D4DDD8] bg-white px-4 py-2 text-sm font-medium text-[#4D635B] transition-colors hover:bg-[#EFF4F1] sm:flex-none"
                   >
                     Đọc chậm
                   </button>
@@ -325,47 +324,47 @@ export function VocabView({
               {/* Back */}
               <div
                 aria-hidden={!isFlipped}
-                className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#DCE3DB] bg-[#FCFDFB] p-8 shadow-sm ${
+                className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-2xl border border-[#D4DDD8] bg-[#FCFDFC] p-5 shadow-sm sm:p-8 ${
                   !isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-[#56635A]">
-                  <span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#4D635B]">
+                  <span className="truncate font-zh">
                     {currentCard.hanzi} · {currentCard.pinyin}
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsFlipped(false)}
-                    className="inline-flex items-center gap-1 font-medium text-[#56635A] hover:text-[#17211B]"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-medium text-[#4D635B] hover:text-[#142620]"
                   >
                     <RotateCw className="h-3.5 w-3.5" />
-                    Lật mặt trước
+                    Mặt trước
                   </button>
                 </div>
 
-                <div className="my-auto space-y-5 py-4 text-center">
+                <div className="my-auto space-y-4 py-4 text-center sm:space-y-5">
                   <div>
-                    <p className="text-3xl font-extrabold text-[#17211B]">
+                    <p className="text-2xl font-extrabold text-[#142620] sm:text-3xl">
                       {currentCard.meaning}
                     </p>
                     {currentCard.hanViet && (
-                      <p className="mt-1.5 text-sm text-[#56635A]">
-                        Âm Hán-Việt: <span className="font-semibold text-[#17211B]">{currentCard.hanViet}</span> ·{' '}
+                      <p className="mt-1.5 text-sm text-[#4D635B]">
+                        Hán-Việt: <span className="font-semibold text-[#142620]">{currentCard.hanViet}</span> ·{' '}
                         {currentCard.partOfSpeech}
                       </p>
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-[#E3EAE2] bg-white p-4 text-left">
+                  <div className="rounded-xl border border-[#DCE4E0] bg-white p-3.5 text-left sm:p-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-zh text-lg font-medium text-[#17211B]">
+                      <div className="min-w-0">
+                        <p className="font-zh text-base font-medium text-[#142620] sm:text-lg">
                           {currentCard.exampleZh}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-[#D63A2F]">
+                        <p className="mt-1 text-xs font-medium text-[#C42B2B]">
                           {currentCard.examplePinyin}
                         </p>
-                        <p className="mt-1 text-sm text-[#56635A]">
+                        <p className="mt-1 text-sm text-[#4D635B]">
                           {currentCard.exampleVi}
                         </p>
                       </div>
@@ -373,7 +372,7 @@ export function VocabView({
                         type="button"
                         onClick={() => speakChinese(currentCard.exampleZh, { rate: 0.88 })}
                         aria-label={`Nghe câu ví dụ ${currentCard.exampleZh}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE3DB] text-[#D63A2F] transition-colors hover:bg-[#FFF5F4]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D4DDD8] text-[#C42B2B] transition-colors hover:bg-[#FFF5F5]"
                       >
                         <Volume2 className="h-4 w-4" />
                       </button>
@@ -381,14 +380,14 @@ export function VocabView({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-3">
+                <div className="flex items-center justify-center">
                   <button
                     type="button"
                     onClick={() => onToggleMastered(currentCard.id)}
-                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:w-auto ${
                       masteredSet.has(currentCard.id)
                         ? 'bg-[#FDF4DF] text-[#9A6300] hover:bg-[#F9EBC8]'
-                        : 'bg-[#2E7D32] text-white hover:bg-[#256628]'
+                        : 'bg-[#1B5E3F] text-white hover:bg-[#144A31]'
                     }`}
                   >
                     <Star
@@ -405,96 +404,159 @@ export function VocabView({
           </div>
 
           {/* Card Navigation */}
-          <div className="mt-6 flex items-center justify-between gap-4">
+          <div className="mt-5 flex items-center justify-between gap-2.5 sm:mt-6 sm:gap-4">
             <button
               type="button"
               onClick={handlePrev}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4DDD3] bg-white px-4 py-2.5 text-sm font-semibold text-[#17211B] transition-colors hover:bg-[#F3F6F2]"
+              className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#CFDAD4] bg-white px-3 py-2.5 text-sm font-semibold text-[#142620] transition-colors hover:bg-[#EFF4F1] active:scale-[0.98] sm:flex-none sm:px-4"
             >
               <ChevronLeft className="h-4 w-4" />
-              Từ trước
+              <span className="sm:hidden">Trước</span>
+              <span className="hidden sm:inline">Từ trước</span>
             </button>
             <button
               type="button"
               onClick={() => setIsFlipped((prev) => !prev)}
-              className="text-sm font-medium text-[#56635A] underline-offset-4 hover:text-[#17211B] hover:underline"
+              className="inline-flex min-h-[46px] items-center justify-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-[#4D635B] underline-offset-4 hover:text-[#142620] hover:underline sm:text-sm"
             >
-              {isFlipped ? 'Xem chữ Hán' : 'Xem nghĩa tiếng Việt'}
+              {isFlipped ? 'Xem chữ Hán' : 'Xem nghĩa'}
             </button>
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#17211B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2B3A30]"
+              className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#142620] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E382F] active:scale-[0.98] sm:flex-none sm:px-4"
             >
-              Từ tiếp theo
+              <span className="sm:hidden">Tiếp</span>
+              <span className="hidden sm:inline">Từ tiếp theo</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       ) : (
-        /* Clean List Table */
-        <div className="overflow-x-auto rounded-xl border border-[#E0E6DF] bg-white">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#E0E6DF] bg-[#F8FAF7] text-xs font-semibold text-[#56635A]">
-                <th className="px-4 py-3">Chữ Hán</th>
-                <th className="px-4 py-3">Pinyin</th>
-                <th className="px-4 py-3">Hán-Việt</th>
-                <th className="px-4 py-3">Nghĩa tiếng Việt</th>
-                <th className="px-4 py-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EEF2ED]">
-              {activePool.map((item) => {
-                const isDone = masteredSet.has(item.id);
-                return (
-                  <tr key={item.id} className="transition-colors hover:bg-[#FAFBF9]">
-                    <td className="px-4 py-3.5 font-zh text-lg font-bold text-[#17211B]">
-                      {item.hanzi}
-                    </td>
-                    <td className="px-4 py-3.5 font-medium text-[#D63A2F]">
-                      {item.pinyin}
-                    </td>
-                    <td className="px-4 py-3.5 text-[#56635A]">
-                      {item.hanViet ?? '—'}
-                    </td>
-                    <td className="px-4 py-3.5 text-[#17211B]">
-                      {item.meaning}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => speakChinese(item.hanzi, { rate: 0.9 })}
-                          aria-label={`Nghe đọc ${item.hanzi}`}
-                          className="rounded-lg border border-[#DCE3DB] p-2 text-[#56635A] transition-colors hover:bg-[#F3F6F2] hover:text-[#D63A2F]"
-                        >
-                          <Volume2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onToggleMastered(item.id)}
-                          aria-label={
-                            isDone
-                              ? `Bỏ đánh dấu thuộc ${item.hanzi}`
-                              : `Đánh dấu thuộc ${item.hanzi}`
-                          }
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            isDone
-                              ? 'border-[#EBD399] bg-[#FDF4DF] text-[#9A6300]'
-                              : 'border-[#DCE3DB] bg-white text-[#56635A] hover:bg-[#F3F6F2]'
-                          }`}
-                        >
-                          {isDone ? 'Đã thuộc' : 'Đánh dấu'}
-                        </button>
+        <>
+          {/* Mobile Card List (no horizontal scrolling needed on phones) */}
+          <div className="space-y-3 md:hidden">
+            {activePool.map((item) => {
+              const isDone = masteredSet.has(item.id);
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-xl border border-[#DCE4E0] bg-white p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-zh text-2xl font-bold text-[#142620]">
+                          {item.hanzi}
+                        </span>
+                        <span className="text-sm font-semibold text-[#C42B2B]">
+                          {item.pinyin}
+                        </span>
                       </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <p className="mt-1 text-sm font-medium text-[#142620]">{item.meaning}</p>
+                      {item.hanViet && (
+                        <p className="mt-0.5 text-xs text-[#4D635B]">
+                          Hán-Việt: {item.hanViet}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => speakChinese(item.hanzi, { rate: 0.9 })}
+                      aria-label={`Nghe đọc ${item.hanzi}`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D4DDD8] text-[#C42B2B] active:bg-[#FFF5F5]"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-3 flex justify-end border-t border-[#EDF2EF] pt-3">
+                    <button
+                      type="button"
+                      onClick={() => onToggleMastered(item.id)}
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        isDone
+                          ? 'border-[#EBD399] bg-[#FDF4DF] text-[#9A6300]'
+                          : 'border-[#D4DDD8] bg-white text-[#4D635B]'
+                      }`}
+                    >
+                      <Star
+                        className="h-3.5 w-3.5"
+                        fill={isDone ? '#D99B00' : 'none'}
+                      />
+                      {isDone ? 'Đã thuộc' : 'Đánh dấu đã thuộc'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Tablet & Desktop Table */}
+          <div className="hidden overflow-x-auto rounded-xl border border-[#DCE4E0] bg-white md:block">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#DCE4E0] bg-[#F5F9F7] text-xs font-semibold text-[#4D635B]">
+                  <th className="px-4 py-3">Chữ Hán</th>
+                  <th className="px-4 py-3">Pinyin</th>
+                  <th className="px-4 py-3">Hán-Việt</th>
+                  <th className="px-4 py-3">Nghĩa tiếng Việt</th>
+                  <th className="px-4 py-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EDF2EF]">
+                {activePool.map((item) => {
+                  const isDone = masteredSet.has(item.id);
+                  return (
+                    <tr key={item.id} className="transition-colors hover:bg-[#FAFDFB]">
+                      <td className="px-4 py-3.5 font-zh text-lg font-bold text-[#142620]">
+                        {item.hanzi}
+                      </td>
+                      <td className="px-4 py-3.5 font-medium text-[#C42B2B]">
+                        {item.pinyin}
+                      </td>
+                      <td className="px-4 py-3.5 text-[#4D635B]">
+                        {item.hanViet ?? '—'}
+                      </td>
+                      <td className="px-4 py-3.5 text-[#142620]">
+                        {item.meaning}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => speakChinese(item.hanzi, { rate: 0.9 })}
+                            aria-label={`Nghe đọc ${item.hanzi}`}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4DDD8] text-[#4D635B] transition-colors hover:bg-[#EFF4F1] hover:text-[#C42B2B]"
+                          >
+                            <Volume2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onToggleMastered(item.id)}
+                            aria-label={
+                              isDone
+                                ? `Bỏ đánh dấu thuộc ${item.hanzi}`
+                                : `Đánh dấu thuộc ${item.hanzi}`
+                            }
+                            className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              isDone
+                                ? 'border-[#EBD399] bg-[#FDF4DF] text-[#9A6300]'
+                                : 'border-[#D4DDD8] bg-white text-[#4D635B] hover:bg-[#EFF4F1]'
+                            }`}
+                          >
+                            {isDone ? 'Đã thuộc' : 'Đánh dấu'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

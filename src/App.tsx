@@ -9,6 +9,8 @@ import { DialogueView } from './components/DialogueView';
 import { GrammarView } from './components/GrammarView';
 import { QuizView } from './components/QuizView';
 import { SpeakingView } from './components/SpeakingView';
+import { Snowfall } from './components/Snowfall';
+import { Snowflake } from 'lucide-react';
 import { auth, testFirestoreConnection } from './lib/firebase';
 import {
   appendStudyHistory,
@@ -43,6 +45,17 @@ import type {
 } from './types';
 
 const STORAGE_KEY = 'twinzhongwen_hsk_progress_v1';
+const SNOW_PREF_KEY = 'twinzhongwen_snow_enabled_v1';
+
+function loadSnowPref(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(SNOW_PREF_KEY);
+    return raw === null ? true : raw === '1';
+  } catch {
+    return true;
+  }
+}
 
 function loadInitialProgress(): LearningProgress {
   if (typeof window === 'undefined') return createInitialProgress();
@@ -88,6 +101,15 @@ export function App() {
 
   const [customVocab, setCustomVocab] = useState<CustomVocabItem[]>([]);
   const [history, setHistory] = useState<StudyHistoryItem[]>([]);
+  const [snowEnabled, setSnowEnabled] = useState<boolean>(loadSnowPref);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SNOW_PREF_KEY, snowEnabled ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  }, [snowEnabled]);
 
   const progressRef = useRef(progress);
   progressRef.current = progress;
@@ -392,15 +414,17 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F8F5] text-[#17211B]">
-      <AppHeader
-        activeTab={activeTab}
-        user={user}
-        onNavigate={(tab) => navigate(tab)}
-        onOpenAuth={() => openAuth('login')}
-      />
+    <div className="relative min-h-screen text-[#142620]">
+      <Snowfall enabled={snowEnabled} />
+      <div className="relative z-20">
+        <AppHeader
+          activeTab={activeTab}
+          user={user}
+          onNavigate={(tab) => navigate(tab)}
+          onOpenAuth={() => openAuth('login')}
+        />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 md:pb-14 lg:px-8 lg:pt-10">
+        <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pt-10">
         {activeTab === 'roadmap' && (
           <RoadmapView
             progress={progress}
@@ -489,16 +513,32 @@ export function App() {
         onSuccess={() => setActiveTab('account')}
       />
 
-      <footer className="hidden border-t border-[#E0E6DF] bg-white/60 py-6 md:block">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#56635A] sm:px-6 lg:px-8">
-          <p>
-            TwinZhongwen · Chương trình tự học tiếng Trung theo lộ trình HSK 3.0 (cấp 1–6)
-          </p>
-          <p>
-            Giọng đọc và chấm phát âm sử dụng công nghệ giọng nói ngay trên trình duyệt.
-          </p>
+      <footer className="relative z-20 border-t border-[#DCE4E0] bg-white/80 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] pt-6 backdrop-blur-sm md:pb-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 text-xs text-[#4D635B] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="space-y-1">
+            <p className="font-semibold text-[#142620]">
+              © 2026 TwinZhongwen · Tác giả: Ngô Duy Thắng
+            </p>
+            <p>
+              Chương trình tự học tiếng Trung theo lộ trình HSK 3.0 (cấp 1–6) · Phiên bản Giáng sinh
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="hidden lg:block">
+              Giọng đọc và chấm phát âm chạy ngay trên trình duyệt.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((prev) => !prev)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#CFDAD4] bg-white px-3.5 py-1.5 font-medium text-[#142620] transition-colors hover:bg-[#EFF4F1] active:scale-[0.98]"
+            >
+              <Snowflake className="h-3.5 w-3.5 text-[#1B5E3F]" />
+              <span>Tuyết rơi: {snowEnabled ? 'Bật' : 'Tắt'}</span>
+            </button>
+          </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

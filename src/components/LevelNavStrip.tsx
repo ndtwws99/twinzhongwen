@@ -28,12 +28,12 @@ export function LevelNavStrip({
   const meta = getLevelMeta(level);
 
   return (
-    <section className="mb-8 border-b border-[#E0E6DF] pb-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+    <section className="mb-6 border-b border-[#DCE4E0] pb-5 sm:mb-8 sm:pb-6">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <button
           type="button"
           onClick={onBackToRoadmap}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#56635A] transition-colors hover:text-[#17211B]"
+          className="inline-flex min-h-[40px] w-fit items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#4D635B] transition-colors hover:text-[#142620]"
         >
           <ArrowLeft className="h-4 w-4" />
           Tất cả các cấp
@@ -42,7 +42,7 @@ export function LevelNavStrip({
         <div
           role="group"
           aria-label="Chọn cấp độ HSK"
-          className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EAF0E9] p-1"
+          className="no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto rounded-lg bg-[#E9F0EC] p-1 sm:w-fit"
         >
           {HSK_LEVELS.map((item) => {
             const isSelected = item.level === level;
@@ -51,10 +51,10 @@ export function LevelNavStrip({
                 key={item.level}
                 type="button"
                 onClick={() => onSelectLevel(item.level)}
-                className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   isSelected
-                    ? 'bg-white text-[#17211B] shadow-sm'
-                    : 'text-[#56635A] hover:text-[#17211B]'
+                    ? 'bg-white text-[#142620] shadow-sm'
+                    : 'text-[#4D635B] hover:text-[#142620]'
                 }`}
               >
                 HSK {item.level}
@@ -64,16 +64,16 @@ export function LevelNavStrip({
         </div>
       </div>
 
-      <div className="mb-5">
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#17211B] sm:text-3xl">
+      <div className="mb-4 sm:mb-5">
+        <h1 className="text-xl font-extrabold tracking-tight text-[#142620] sm:text-2xl lg:text-3xl">
           {meta.title}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#56635A] sm:text-base">
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4D635B] sm:text-base">
           {meta.description}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {MODULE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -83,10 +83,10 @@ export function LevelNavStrip({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               style={isActive ? { backgroundColor: meta.accent, borderColor: meta.accent } : undefined}
-              className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors active:scale-[0.98] ${
                 isActive
-                  ? 'text-white'
-                  : 'border-[#DCE3DB] bg-white text-[#344038] hover:border-[#BFC9BE] hover:bg-[#F9FBF9]'
+                  ? 'text-white shadow-sm'
+                  : 'border-[#D4DDD8] bg-white text-[#294037] hover:border-[#B5C4BC] hover:bg-[#F5F9F7]'
               }`}
             >
               <Icon className="h-4 w-4" />

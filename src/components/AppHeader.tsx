@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Map, Mic, Trophy, UserCircle2 } from 'lucide-react';
+import { BookOpen, FileText, Map, Mic, Snowflake, Trophy, UserCircle2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { AppTab } from '../types';
 
@@ -25,19 +25,23 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#E0E6DF] bg-[#F6F8F5]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#DCE4E0] bg-[#F7F9F8]/95 backdrop-blur-md">
+        <div aria-hidden="true" className="noel-ribbon h-[3px] w-full" />
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16 md:gap-4 lg:gap-8 lg:px-8">
           <button
             type="button"
             onClick={() => onNavigate('roadmap')}
-            className="whitespace-nowrap shrink-0 text-lg font-extrabold tracking-tight text-[#17211B] transition-opacity hover:opacity-80"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 text-base font-extrabold tracking-tight text-[#142620] transition-opacity hover:opacity-80 sm:text-lg"
           >
-            Twin<span className="text-[#D63A2F]">Zhongwen</span>
+            <Snowflake aria-hidden="true" className="h-4 w-4 text-[#1B5E3F]" strokeWidth={2.25} />
+            <span>
+              Twin<span className="text-[#C42B2B]">Zhongwen</span>
+            </span>
           </button>
 
           <nav
             aria-label="Điều hướng chính"
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-5 lg:gap-7"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -51,15 +55,15 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'text-[#17211B] font-semibold'
-                      : 'text-[#56635A] hover:text-[#17211B]'
+                      ? 'text-[#142620] font-semibold'
+                      : 'text-[#4D635B] hover:text-[#142620]'
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[19px] h-[2px] bg-[#D63A2F]"
+                      className="absolute inset-x-0 -bottom-[19px] h-[2px] bg-[#C42B2B]"
                     />
                   )}
                 </button>
@@ -72,10 +76,10 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
               <button
                 type="button"
                 onClick={() => onNavigate('account')}
-                className={`inline-flex max-w-[160px] items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] max-w-[140px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors sm:max-w-[160px] sm:gap-2 sm:px-3.5 sm:py-2 ${
                   activeTab === 'account'
-                    ? 'border-[#17211B] bg-[#17211B] text-white'
-                    : 'border-[#CFD8CE] bg-white text-[#17211B] hover:bg-[#F1F5F0]'
+                    ? 'border-[#142620] bg-[#142620] text-white'
+                    : 'border-[#CFDAD4] bg-white text-[#142620] hover:bg-[#EFF4F1]'
                 }`}
               >
                 <UserCircle2 className="h-4 w-4 shrink-0" />
@@ -85,7 +89,7 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="whitespace-nowrap shrink-0 rounded-lg bg-[#D63A2F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#B92C24]"
+                className="inline-flex min-h-[40px] items-center whitespace-nowrap shrink-0 rounded-lg bg-[#C42B2B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#A32222] active:scale-[0.98] sm:px-4 sm:py-2"
               >
                 Đăng nhập
               </button>
@@ -96,28 +100,36 @@ export function AppHeader({ activeTab, user, onNavigate, onOpenAuth }: AppHeader
 
       <nav
         aria-label="Điều hướng di động"
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-[#E0E6DF] bg-white/95 backdrop-blur-sm md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#DCE4E0] bg-white/95 backdrop-blur-md md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            activeTab === item.id ||
-            (activeTab === 'dialogue' && item.id === 'vocab');
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`flex h-full min-w-[60px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-[#D63A2F] font-semibold' : 'text-[#56635A]'
-              }`}
-            >
-              <Icon className="h-5 w-5" strokeWidth={isActive ? 2.25 : 1.75} />
-              <span className="whitespace-nowrap">{item.label}</span>
-            </button>
-          );
-        })}
+        <div className="grid h-[60px] grid-cols-5 items-stretch">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              activeTab === item.id ||
+              (activeTab === 'dialogue' && item.id === 'vocab');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors active:bg-[#F3F6F4] ${
+                  isActive ? 'text-[#C42B2B] font-semibold' : 'text-[#4D635B]'
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-[#C42B2B]"
+                  />
+                )}
+                <Icon className="h-5 w-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span className="truncate max-w-full whitespace-nowrap">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </>
   );

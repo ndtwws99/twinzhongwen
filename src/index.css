@@ -5,13 +5,14 @@
   --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F6F8F5;
+  --color-canvas: #F7F9F8;
   --color-surface: #FFFFFF;
-  --color-ink: #17211B;
-  --color-ink-muted: #56635A;
-  --color-line: #E0E6DF;
-  --color-accent: #D63A2F;
-  --color-jade: #2E7D32;
+  --color-ink: #142620;
+  --color-ink-muted: #4D635B;
+  --color-line: #DCE4E0;
+  --color-accent: #C42B2B;
+  --color-jade: #1B5E3F;
+  --color-gold: #B8862D;
 }
 
 @layer base {
@@ -20,13 +21,24 @@
     scroll-behavior: smooth;
   }
 
+  body {
+    overflow-x: clip;
+    background-color: #F7F9F8;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(27, 94, 63, 0.05) 0%, transparent 38%),
+      radial-gradient(circle at 88% 4%, rgba(196, 43, 43, 0.045) 0%, transparent 36%);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   button,
   a,
   select,
   input,
   textarea {
+    touch-action: manipulation;
     &:focus-visible {
-      outline: 2px solid #D63A2F;
+      outline: 2px solid #C42B2B;
       outline-offset: 2px;
     }
   }
@@ -64,4 +76,59 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.noel-ribbon {
+  background: repeating-linear-gradient(
+    90deg,
+    #1B5E3F 0px,
+    #1B5E3F 28px,
+    #C42B2B 28px,
+    #C42B2B 56px,
+    #C99A3B 56px,
+    #C99A3B 68px
+  );
+}
+
+@keyframes noel-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.55);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 28px), 108vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.noel-flake {
+  animation-name: noel-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noel-flake {
+    display: none;
+  }
 }
